@@ -108,7 +108,7 @@ pytest
 
 ## Behavior notes
 
-Per-control technical notes are in the User's Guide's [Technical notes](https://formdo.github.io/blokjutsu/developers.html#technical-notes).
+Per-control technical notes are in the User's Guide's [Technical notes](https://formdo.github.io/blokjutsu/technical-notes.html).
 
 - **Variations:** a Variation strength above 0 keeps the seed and blends in noise from a per-image
   variation seed, ε = cos(πs/2)·ε_seed + sin(πs/2)·ε_var (exactly N(0, I) for all s). **Generate Similar Image** on a card

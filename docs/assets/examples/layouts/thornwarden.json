@@ -1,0 +1,136 @@
+{
+  "width": 912,
+  "height": 1280,
+  "bbox_coord_space": "abs",
+  "bbox_format": "xyxy",
+  "summary": {
+    "caption": "A collectible fantasy role-playing game card from Ironwood Rising: an emerald-set Ranger card showing the Thornwarden, a guardian of a living forest at war, drawing a bow among giant thorned trees at dusk",
+    "meta": [
+      "1980s fantasy paperback cover painting",
+      "airbrush and oils",
+      "dramatic rim light",
+      "painterly realism",
+      "epic sky",
+      "trading card"
+    ]
+  },
+  "items": [
+    {
+      "label": "object",
+      "caption": "Bevelled bronze card frame with oak-leaf engravings and a cut emerald set at the top centre",
+      "bbox": [
+        0,
+        0,
+        912,
+        1280
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Large engraved serif capitals in polished bronze",
+      "text": "Thornwarden",
+      "bbox": [
+        64,
+        48,
+        688,
+        128
+      ]
+    },
+    {
+      "label": "object",
+      "caption": "Hammered bronze disk with a green enamel rim behind the number",
+      "bbox": [
+        704,
+        32,
+        880,
+        192
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Big engraved bronze numeral",
+      "text": "6",
+      "bbox": [
+        752,
+        64,
+        832,
+        160
+      ]
+    },
+    {
+      "label": "character",
+      "caption": "A tall weathered ranger in a mossy green hooded cloak and bark-like leather armour, drawing a longbow, thorned vines curling around her arms, standing among giant twisted ironwood trees with a burning orange sunset sky behind her, strong rim light",
+      "bbox": [
+        64,
+        208,
+        848,
+        720
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Green serif capitals, widely spaced",
+      "text": "RANGER",
+      "bbox": [
+        96,
+        736,
+        816,
+        800
+      ]
+    },
+    {
+      "label": "object",
+      "caption": "Parchment panel inset in the bronze frame, with a thin green border",
+      "bbox": [
+        64,
+        816,
+        848,
+        1120
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Bold dark brown serif lettering",
+      "text": "Root and Bramble",
+      "bbox": [
+        112,
+        840,
+        800,
+        896
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Dark brown book serif lettering, two lines",
+      "text": "Your target cannot move next turn. Draw a card.",
+      "bbox": [
+        112,
+        912,
+        800,
+        1008
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Small italic dark brown serif lettering",
+      "text": "The forest remembers every axe.",
+      "bbox": [
+        112,
+        1024,
+        800,
+        1088
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Bronze serif capitals on a dark green band, evenly spaced",
+      "text": "STR 13 · CON 15 · CHA 10",
+      "bbox": [
+        96,
+        1152,
+        816,
+        1216
+      ]
+    }
+  ]
+}

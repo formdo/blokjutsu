@@ -6,11 +6,11 @@ nav_order: 1
 
 # Writing prompts
 
-MOSS-Image was trained on long, careful descriptions of pictures. It does best when you write like that too.
+MOSS-Image was trained on long, careful descriptions of images. It does best when you write like that too.
 
 ## Describe, don't command
 
-Say what is in the picture, where, and how it looks: subject, setting, composition, colors, light, and style.
+Say what is in the image, where, and how it looks: subject, setting, composition, colors, light, and style.
 
 | instead of | try |
 |---|---|
@@ -19,7 +19,7 @@ Say what is in the picture, where, and how it looks: subject, setting, compositi
 
 English works best; other languages, Chinese in particular, also work.
 
-## Text in pictures
+## Text in images
 
 MOSS-Image is unusually good at writing. Put the exact words in quotation marks and say where they go. To
 control line breaks, start new lines in the prompt itself:
@@ -48,14 +48,14 @@ Put quality words first and subject words last.
 
 ## Layouts
 
-To say where things go, use a [layout](layouts.md): boxes drawn on the picture, each with a description and, for
+To say where things go, use a [layout](layouts.md): boxes drawn on the image, each with a description and, for
 text, the exact words.
 
 ## Let the model help
 
-- **Enhance prompt…** (above the prompt box) rewrites your prompt in three lengths. Pick one with
-  **Use as prompt**; ⌘Z brings your own prompt back.
-- **Describe image…** writes a description of any picture, a good starting prompt for something similar. See
+- **Enhance Prompt…** (above the prompt box) rewrites your prompt in three lengths. Pick one with
+  **Use as Prompt**; ⌘Z brings your own prompt back.
+- **Describe Image…** writes a description of any image, a good starting prompt for something similar. See
   [Describing images](describing.md).
 
 The character count beside each box is just for reference; MOSS-Image reads up to about 4,000 tokens (roughly

@@ -17,7 +17,7 @@ EDIT_MODELS = {
     "Qwen-Image-Edit-2511": "Qwen/Qwen-Image-Edit-2511",
 }
 DEFAULT_EDIT_MODEL = EDIT_MODELS["Qwen-Image-Edit-2511"]
-MAX_REFERENCES = 2                  # extra pictures an edit can use, besides the one it edits
+MAX_PICTURES = 3                    # pictures an edit reads: the one it edits (if any), a marked copy, references
 # Tested model versions (Hugging Face commit hashes). Downloads fetch exactly these, and the app loads exactly
 # these, so an upstream change can't alter the app. The pipeline code is copied from the SFT revision into
 # moss_image.py (scripts/vendor_moss.py). None: newest.
@@ -66,6 +66,10 @@ class Params:
     layout: str = ""                # a layout draft (layout.py) as JSON; when set, prompt is compiled from it
     loras: str = ""                 # the LoRAs used, as JSON: [{"id", "name", "sha256", "strength", "trigger"}]
     references: str = ""            # Edit: extra pictures (paths) as a JSON list, called picture 2, 3 in prompts
+    areas: str = ""                 # Edit: areas to edit, as JSON (areas.py): boxes with an instruction each
+    keep_rest: bool = False         # Edit: paste only the edited areas onto the original
+    added: str = ""                 # Edit: margins added around the picture, as JSON [left, top, right, bottom]
+                                    # fractions of it, to be filled in (outpainting)
     sigmas: str = ""                # a fixed σ schedule, "1, 0.91, 0.717, 0.024", as distilled LoRAs ask for;
                                     # one value per step (Euler only); "" = the sampler's own schedule
 
@@ -103,19 +107,41 @@ def references(p):
     return [str(v) for v in value if isinstance(v, str) and v] if isinstance(value, list) else []
 
 
+def first_reference(p):
+    """The number the model knows the first reference picture by: 2 after a picture being edited, else 1. A copy
+    showing the areas comes after the references."""
+    return 1 + bool(p.init_image)
+
+
+def marks_picture(p):
+    return first_reference(p) + len(references(p))
+
+
+def reference_room(has_picture, has_areas):
+    return MAX_PICTURES - bool(has_picture) - bool(has_picture and has_areas)
+
+
 def _validate_edit(p):
     from pathlib import Path
-    if not p.init_image:
-        raise ValueError("Edit needs a picture to edit: choose one under Start from image.")
-    for path in [p.init_image, *references(p)]:
+    if not p.init_image and not references(p):
+        raise ValueError("Edit needs a picture: one to edit, or reference pictures to make a new one from.")
+    for path in [*([p.init_image] if p.init_image else []), *references(p)]:
         if not Path(path).is_file():
             raise ValueError(f"Picture not found: {path}")
-    if len(references(p)) > MAX_REFERENCES:
-        raise ValueError(f"Edit can use at most {MAX_REFERENCES} extra pictures.")
+    from . import areas as A
+    marked = A.loads(p.areas)
+    if (marked or added_margins(p)) and not p.init_image:
+        raise ValueError("Areas and added space belong to a picture being edited.")
+    room = reference_room(p.init_image, marked)
+    if len(references(p)) > room:
+        raise ValueError(f"Edit reads at most {MAX_PICTURES} pictures; with these, there is room for {room} "
+                         "reference picture" + ("" if room == 1 else "s") + ".")
+    if p.keep_rest and not marked and not A.added_sides(added_margins(p)):
+        raise ValueError("Change only the selected areas needs at least one area or added margin.")
     if p.layout:
         raise ValueError("Layouts are for new pictures and Repaint, not Edit.")
     if p.mask_image:
-        raise ValueError("Edit changes what the instruction says; Select area to change is for Repaint.")
+        raise ValueError("A painted area is for Repaint; in Edit, Select Areas… draws boxes instead.")
     if p.variation:
         raise ValueError("Variations are for new pictures and Repaint, not Edit.")
     if p.sigmas:
@@ -124,8 +150,10 @@ def _validate_edit(p):
 
 def validate(p, num_layers=None):
     if is_edit(p):
-        if not p.prompt.strip():
-            raise ValueError("Describe the change to make.")
+        from . import areas as A
+        if not edit_prompt(p).strip() or (A.loads(p.areas) and not p.prompt.strip()
+                                          and not all(a["text"] for a in A.loads(p.areas))):
+            raise ValueError("Describe the change to make, in the prompt or for each selected area.")
         if p.width <= 0 or p.height <= 0 or p.width % 16 or p.height % 16:
             raise ValueError("Width and height must be positive multiples of 16.")
         if p.steps < 1 or p.num_images < 1:
@@ -251,11 +279,26 @@ def vary_from(p, strength, count):
     return replace(p, variation=strength, variation_seed=0, variation_base=base, num_images=count)
 
 
+def added_margins(p):
+    try:
+        value = json.loads(p.added) if p.added else []
+    except ValueError:
+        return None
+    return [float(v) for v in value] if isinstance(value, list) and len(value) == 4 else None
+
+
+def edit_prompt(p):
+    """The prompt the editing model reads: the selected areas' (and added margins') instruction, then the typed
+    prompt."""
+    from . import areas as A
+    return A.prompt_with(A.loads(p.areas), p.prompt, added_margins(p), marks_picture(p))
+
+
 def edit_kwargs(p):
     """Arguments for Diffusers' QwenImageEditPlusPipeline, less the pictures and the generator. Its guidance runs
     only with a negative prompt, so an empty one is passed as a space, as Qwen's own example does."""
     guided = p.cfg > 1
-    return dict(prompt=p.prompt, negative_prompt=(p.negative_prompt.strip() or " ") if guided else None,
+    return dict(prompt=edit_prompt(p), negative_prompt=(p.negative_prompt.strip() or " ") if guided else None,
                 true_cfg_scale=p.cfg, height=p.height, width=p.width, num_inference_steps=p.steps,
                 num_images_per_prompt=1)
 
@@ -296,7 +339,10 @@ def to_record(p, image_name="image.png", **extra):
                    **({"layout": L.loads(p.layout)} if p.layout else {}),
                    **({"loras": json.loads(p.loras)} if p.loras else {}),
                    **({"sigmas": p.sigmas} if p.sigmas else {}),
-                   **({"references": references(p)} if p.references else {}), **extra},
+                   **({"references": references(p)} if p.references else {}),
+                   **({"areas": json.loads(p.areas)} if p.areas else {}),
+                   **({"keep_rest": True} if p.keep_rest else {}),
+                   **({"added": added_margins(p)} if p.added else {}), **extra},
     }
 
 
@@ -304,7 +350,9 @@ def _coerce(name, value):
     kind = type(getattr(Params(), name))
     if kind is str and isinstance(value, dict):
         return L.dumps(value)
-    if kind is str and isinstance(value, list) and name in ("loras", "references"):
+    if kind is str and isinstance(value, list) and name == "added":
+        return json.dumps([float(v) for v in value])
+    if kind is str and isinstance(value, list) and name in ("loras", "references", "areas"):
         return json.dumps(value, ensure_ascii=False, separators=(",", ":")) if value else ""
     if kind is str and isinstance(value, (list, tuple)):
         return ",".join(map(str, value))

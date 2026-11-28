@@ -125,7 +125,7 @@ class LoraRow(QWidget):
         bottom = QHBoxLayout()
         bottom.setContentsMargins(0, 0, 0, 0)
         trigger = self.item.get("trigger", "")
-        self.add_button = QPushButton("Add to prompt")
+        self.add_button = QPushButton("Add to Prompt")
         self.add_button.setProperty("card", True)
         self.add_button.setToolTip("Put the trigger word at the start of the prompt")
         self.add_button.clicked.connect(lambda: self.add_trigger.emit(trigger))
@@ -402,7 +402,7 @@ class HubImport(QDialog):
                            ("Trained on", info.get("trained_on") or "not stated"),
                            ("Works with", works_with(info.get("family"))),
                            ("Strength", f"{info.get('strength', 1.0):g}"),
-                           ("Settings", R.settings_text(info.get("recommended")) or "the usual ones"),
+                           ("Settings", R.settings_text(info.get("recommended")) or "defaults"),
                            ("License", info.get("license") or "not stated")):
             self.facts[key].setText(value)
         self.details.show()
@@ -520,7 +520,7 @@ class LoraLibrary(QDialog):
         self.list.itemSelectionChanged.connect(self._selection)
         hub = QPushButton("From Hugging Face…")
         hub.clicked.connect(self._from_hub)
-        local = QPushButton("From a file…")
+        local = QPushButton("From a File…")
         local.clicked.connect(self._from_file)
         sources = QHBoxLayout()
         sources.addWidget(hub)
@@ -533,7 +533,7 @@ class LoraLibrary(QDialog):
         self.strength = QDoubleSpinBox(decimals=2, singleStep=0.05, minimum=0, maximum=R.MAX_STRENGTH)
         self.strength.setFixedWidth(100)
         self.strength.editingFinished.connect(lambda: self._save("strength", round(self.strength.value(), 2)))
-        self.settings = QLineEdit(placeholderText="the usual ones")
+        self.settings = QLineEdit(placeholderText="defaults")
         self.settings.editingFinished.connect(self._save_settings)
         self.source, self.base, self.works, self.license, self.size = (note_label() for _ in range(5))
         form = grow(QFormLayout())
@@ -563,7 +563,7 @@ class LoraLibrary(QDialog):
         self.empty = QLabel("No LoRAs yet. Add one from Hugging Face, or from a .safetensors file you have.")
         self.empty.setWordWrap(True)
         self.empty.setForegroundRole(QPalette.PlaceholderText)
-        self.delete = QPushButton("Delete selected LoRAs", objectName="destructive")
+        self.delete = QPushButton("Delete Selected LoRAs", objectName="destructive")
         self.delete.setAutoDefault(False)
         self.delete.clicked.connect(self._delete)
         close = QPushButton("Close")
@@ -602,7 +602,7 @@ class LoraLibrary(QDialog):
     def _selection(self):
         n = len(self._selected())
         self.delete.setEnabled(n > 0)
-        self.delete.setText("Delete selected LoRA" if n == 1 else "Delete selected LoRAs")
+        self.delete.setText("Delete Selected LoRA" if n == 1 else "Delete Selected LoRAs")
 
     def _show(self, _index):
         info = self._current()

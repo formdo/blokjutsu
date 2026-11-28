@@ -8,7 +8,7 @@ from __future__ import annotations
 import html
 import time
 
-from PySide6.QtCore import QRect, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QRect, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QIcon, QImageReader, QPainter, QPalette, QPixmap
 from PySide6.QtWidgets import (
     QFrame, QGridLayout, QHBoxLayout, QLabel, QLayout, QProgressBar, QPushButton, QScrollArea, QSizePolicy,
@@ -20,10 +20,12 @@ from .. import layout as L
 from .. import lora as R
 from .. import params as P
 from .image_cache import ImageCache
+from .image_input import show_picture
 from .icons import BLUE, RED, icon
 from .theme import MARGIN, RESOURCES, enlarge, window_background
 
 MAX_HEIGHT_FRACTION = 0.85
+TALLEST = 1.5          # a picture is never taller than a 2:3 one at full width: taller ones get narrower
 STAGES = {"encode_image": "Encoding input image…", "load": "Loading model…", "download": "Downloading model weights (first use only; tens of GB)…", "encode": "Encoding prompt…",
           "decode": "Decoding image…", "save": "Saving…"}
 
@@ -35,8 +37,14 @@ def summary(p, elapsed=None):
                     else f"variation {p.variation:.2f}")
     edit = P.is_edit(p)
     if edit:
-        extra = len(P.references(p))
-        bits.append("edited" + (f", with {extra} more picture{'s' if extra > 1 else ''}" if extra else ""))
+        from .. import areas as A
+        extra, marked = len(P.references(p)), len(A.loads(p.areas))
+        if not p.init_image:
+            bits.append(f"from {extra} reference picture{'s' if extra > 1 else ''}")
+        else:
+            bits.append("edited" + (f", {marked} area{'s' if marked > 1 else ''}" if marked else "")
+                        + (" only" if marked and p.keep_rest else "")
+                        + (f", with {extra} more picture{'s' if extra > 1 else ''}" if extra else ""))
     elif p.init_image:
         bits.append(f"{'inpainted' if p.mask_image else 'from image'}, change {I.sigma_to_change(p.init_strength):.2f}")
     bits += [f"LoRA {e.get('name')} × {float(e.get('strength', 1)):g}" for e in R.entries(p.loras)]
@@ -69,6 +77,15 @@ class ImageView(QWidget):
         self.preview = None
         self.text = ""
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        if path:
+            self.setCursor(Qt.PointingHandCursor)
+            self.setToolTip("Click to see it larger")
+
+    def mouseReleaseEvent(self, event):
+        """A saved picture opens larger in a window of its own, for looking only."""
+        if self.path and event.button() == Qt.LeftButton and self.target_rect().contains(event.position().toPoint()):
+            show_picture(self.path, self.window())
+        super().mouseReleaseEvent(event)
 
     def fit_height(self, width, max_height):
         nw, nh = max(1, self.natural.width()), max(1, self.natural.height())
@@ -117,14 +134,15 @@ class Card(QFrame):
         self.layout_.setContentsMargins(0, 4, 0, 22)
         self.layout_.setSpacing(6)
 
-    def caption(self, text, muted=False, rich=False):
+    def caption(self, text, muted=False, rich=False, add=True):
         label = QLabel(text)
         label.setTextFormat(Qt.RichText if rich else Qt.PlainText)
         label.setWordWrap(True)
         selectable(label)
         if muted:
             label.setForegroundRole(QPalette.PlaceholderText)
-        self.layout_.addWidget(label)
+        if add:
+            self.layout_.addWidget(label)
         return label
 
 
@@ -146,59 +164,97 @@ def button_row(*buttons):
     return row
 
 
-class ButtonGrid(QWidget):
-    """Equal-width buttons in 4 columns (two rows of four), falling back to 2 or 1 column when narrow."""
-
-    def __init__(self, buttons, parent=None):
-        super().__init__(parent)
-        self.buttons = buttons
-        self.grid = QGridLayout(self)
-        self.grid.setContentsMargins(0, 6, 0, 0)
-        self.grid.setSpacing(6)
-        self.grid.setSizeConstraint(QLayout.SetNoConstraint)    # our minimumSizeHint, not 4 columns' worth
-        for b in buttons:
-            b.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.columns = 0
-        self._arrange(4)
-
-    def _widest(self):
-        return max(b.minimumSizeHint().width() for b in self.buttons)
-
-    def _arrange(self, columns):
-        if columns == self.columns:
-            return
-        self.columns = columns
-        for b in self.buttons:
-            self.grid.removeWidget(b)
-        for i, b in enumerate(self.buttons):
-            self.grid.addWidget(b, i // columns, i % columns)
-        for c in range(4):
-            self.grid.setColumnStretch(c, 1 if c < columns else 0)
-        self.updateGeometry()
-
-    def minimumSizeHint(self):
-        return QSize(self._widest(), super().minimumSizeHint().height())
-
-    def resizeEvent(self, event):
-        spacing = self.grid.horizontalSpacing()
-        fits = [n for n in (4, 2) if n * self._widest() + (n - 1) * spacing <= event.size().width()]
-        self._arrange(fits[0] if fits else 1)
-        super().resizeEvent(event)
-
-
 CARD_TIPS = {
-    "Generate similar image": "Make new pictures that are close variations of this one",
-    "Use as input": "Start a new picture from this one (Start from image)",
-    "Edit this picture": "Change this picture with an instruction (Start from image → Edit)",
-    "Describe image…": "Write a description of this picture that you can use as a prompt",
-    "Reuse settings": "Put this picture's prompt and settings back in the controls",
-    "Edit layout…": "Put this picture's settings back and open its layout, with the picture behind the boxes",
-    "Copy seed": "Copy the seed number",
-    "Copy prompt": "Copy the prompt text",
-    "Open in Preview": "Open the picture in the Mac's Preview app",
-    "Show in Finder": "Show the picture's folder in Finder",
+    "Use as Input": "Put this picture under Start from image, ready to edit (choose Repaint there to redraw it)",
+    "Reuse Settings": "Put this picture's prompt and settings back in the controls, its layout or areas included",
+    "Copy Prompt": "Copy the prompt text",
+    "Show in Finder": "Show the picture's folder in Finder, with its settings and the pictures it was made from",
     "Delete": "Delete this picture and its settings permanently",
 }
+
+
+def input_pictures(entry):
+    """[(path, caption)] of the pictures an edit or repaint started from, as saved beside it."""
+    from .. import areas as A
+    from pathlib import Path
+    p = entry.params
+    if not P.is_edit(p):
+        return [(p.init_image, "Input")] if p.init_image and Path(p.init_image).is_file() else []
+    out = []
+    if p.init_image and Path(p.init_image).is_file():
+        out.append((p.init_image, "Picture 1"))
+    first = P.first_reference(p)
+    out += [(path, f"Picture {i + first}") for i, path in enumerate(P.references(p)) if Path(path).is_file()]
+    marks = Path(entry.folder) / "marks.png"
+    if p.init_image and A.loads(p.areas) and marks.is_file():
+        out.append((str(marks), f"Picture {P.marks_picture(p)} (areas)"))
+    return out
+
+
+class Thumbnail(QWidget):
+    """A small picture with its caption; click to see it larger in a window of its own."""
+    HEIGHT = 64
+
+    def __init__(self, path, caption, parent=None):
+        super().__init__(parent)
+        self.path = path
+        image = QLabel()
+        reader = QImageReader(path)
+        reader.setAutoTransform(True)
+        size = reader.size()
+        if size.isValid():
+            reader.setScaledSize(size.scaled(QSize(4 * self.HEIGHT, self.HEIGHT), Qt.KeepAspectRatio))
+        image.setPixmap(QPixmap.fromImage(reader.read()))
+        image.setFixedHeight(self.HEIGHT)
+        name = QLabel(caption)
+        name.setForegroundRole(QPalette.PlaceholderText)
+        font = name.font()
+        font.setPointSizeF(font.pointSizeF() * 0.85)
+        name.setFont(font)
+        column = QVBoxLayout(self)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(2)
+        column.addWidget(image)
+        column.addWidget(name)
+        self.setCursor(Qt.PointingHandCursor)
+        self.setToolTip(f"{caption}: click to see it larger")
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            show_picture(self.path, self.window())
+        super().mouseReleaseEvent(event)
+
+
+def thumbnail_row(pictures):
+    row = QHBoxLayout()
+    row.setSpacing(10)
+    for path, caption in pictures:
+        row.addWidget(Thumbnail(path, caption))
+    row.addStretch(1)
+    return row
+
+
+class ScrollCaption(QScrollArea):
+    """A caption shown in full up to a few lines, scrolling beyond that."""
+    LINES = 4
+
+    def __init__(self, label, parent=None):
+        super().__init__(parent)
+        self.label = label
+        self.setWidget(label)
+        self.setWidgetResizable(True)
+        self.setFrameShape(QFrame.NoFrame)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.setStyleSheet("QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; }")
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        need = self.label.heightForWidth(max(1, self.viewport().width()))
+        most = self.label.fontMetrics().lineSpacing() * self.LINES + 4
+        height = min(need, most) if need > 0 else most
+        if height != self.height():
+            self.setFixedHeight(height)
 
 
 class EntryCard(Card):
@@ -222,29 +278,50 @@ class EntryCard(Card):
         self.image = ImageView(size if size.isValid() else QSize(entry.params.width, entry.params.height),
                                cache, self.path)
         self.layout_.addWidget(self.image)
+        pictures = input_pictures(entry)
+        if pictures:
+            self.layout_.addLayout(thumbnail_row(pictures))
         self.caption(summary(entry.params, entry.elapsed))
-        self.caption(prompt_text(entry.params), muted=True, rich=True)
-        actions = [*([] if P.is_edit(entry.params) else [("Generate similar image", self.vary, None)]),
-                   ("Use as input", self.use_input, None),
-                   ("Edit this picture", self.edit_picture, None),
-                   ("Describe image…", self.describe, None),
-                   ("Reuse settings", self.reuse, None),
-                   *([("Edit layout…", self.edit_layout, None)] if entry.params.layout else []),
-                   ("Copy seed", self.copySeed, "copy"),
-                   ("Copy prompt", self.copyPrompt, "copy"), ("Open in Preview", self.open_, None),
-                   ("Show in Finder", self.reveal, "folder"),
-                   ("Delete", self.trash, "trash")]
-        buttons = []
-        for text, signal, name in actions:
-            color = RED if signal is self.trash else BLUE
-            b = QPushButton(icon(name, color), text) if name else QPushButton(text)
+        self.layout_.addWidget(ScrollCaption(self.caption(prompt_text(entry.params), muted=True, rich=True,
+                                                          add=False)))
+        buttons = {}
+        for text, signal, name in (("Use as Input", self.use_input, None), ("Reuse Settings", self.reuse, None),
+                                   ("Copy Prompt", self.copyPrompt, "copy"), ("Show in Finder", self.reveal, "folder"),
+                                   ("Delete", self.trash, "trash")):
+            b = QPushButton(icon(name, RED if signal is self.trash else BLUE), text) if name else QPushButton(text)
             b.setProperty("card", True)
             if signal is self.trash:
                 b.setObjectName("destructive")
             b.clicked.connect(lambda _=False, s=signal: s.emit(self.entry))
             b.setToolTip(CARD_TIPS.get(text, ""))
-            buttons.append(b)
-        self.layout_.addWidget(ButtonGrid(buttons))
+            b.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding if signal is self.trash else QSizePolicy.Fixed)
+            buttons[text] = b
+        grid = QGridLayout()
+        grid.setContentsMargins(0, 6, 0, 0)
+        grid.setSpacing(6)
+        grid.addWidget(buttons["Use as Input"], 0, 0)
+        grid.addWidget(buttons["Reuse Settings"], 0, 1)
+        grid.addWidget(buttons["Copy Prompt"], 1, 0)
+        grid.addWidget(buttons["Show in Finder"], 1, 1)
+        grid.addWidget(buttons["Delete"], 0, 2, 2, 1)
+        grid.setColumnStretch(0, 2)
+        grid.setColumnStretch(1, 2)
+        grid.setColumnStretch(2, 1)
+        self.layout_.addLayout(grid)
+        self.image.setToolTip("Click to see it larger; Control-click or right-click for more")
+
+    def contextMenuEvent(self, event):
+        """The less used actions, kept off the card: right-click (or Control-click) anywhere on it."""
+        from PySide6.QtWidgets import QMenu
+        menu = QMenu(self)
+        p = self.entry.params
+        for text, signal, show in (("Generate Similar Image", self.vary, not P.is_edit(p)),
+                                   ("Edit Layout…", self.edit_layout, bool(p.layout)),
+                                   ("Describe Image…", self.describe, True), ("Copy Seed", self.copySeed, True),
+                                   ("Open in Preview", self.open_, True)):
+            if show:
+                menu.addAction(text, lambda s=signal: s.emit(self.entry))
+        menu.exec(event.globalPos())
 
 
 def clock(seconds):
@@ -347,11 +424,30 @@ class PendingCard(Card):
         self.button.clicked.connect(lambda: self.dismiss.emit(self.job_id))
 
 
+class EmptyArt(QLabel):
+    """The empty history's picture: a sunrise in light mode, a half moon over the sea in dark, following appearance changes."""
+
+    def __init__(self):
+        super().__init__(alignment=Qt.AlignCenter)
+        self._dark = None
+        self._show()
+
+    def _show(self):
+        dark = self.palette().color(QPalette.Window).lightness() < 128
+        if dark != self._dark:
+            self._dark = dark
+            name = "empty-night.svg" if dark else "empty.svg"
+            self.setPixmap(QIcon(str(RESOURCES / name)).pixmap(QSize(360, 270)))
+
+    def changeEvent(self, event):
+        if event.type() in (QEvent.PaletteChange, QEvent.StyleChange):
+            self._show()
+        super().changeEvent(event)
+
+
 def empty_state():
     widget = QWidget()
-    art = QLabel()
-    art.setPixmap(QIcon(str(RESOURCES / "empty.svg")).pixmap(QSize(360, 270)))
-    art.setAlignment(Qt.AlignCenter)
+    art = EmptyArt()
     text = QLabel("Your pictures will appear here.\nWrite a prompt and press Generate.")
     text.setAlignment(Qt.AlignCenter)
     text.setForegroundRole(QPalette.PlaceholderText)
@@ -466,7 +562,7 @@ class HistoryView(QScrollArea):
         width = viewport.width() - margins.left() - margins.right() - 20
         cards = self.cards()
         for card in cards:
-            card.image.fit_height(width, viewport.height() * MAX_HEIGHT_FRACTION)
+            card.image.fit_height(width, min(viewport.height() * MAX_HEIGHT_FRACTION, width * TALLEST))
         top, h = self.verticalScrollBar().value(), max(1, viewport.height())
         for card in cards:
             if not isinstance(card, EntryCard):

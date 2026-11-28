@@ -1,75 +1,116 @@
 ---
-title: Editing pictures
+title: Editing images
 parent: Making images
 nav_order: 4.5
 ---
 
-# Editing pictures
+# Editing images
 
-**Edit** changes a picture the way you tell it to: "make it night", "replace the dog with a cat", "add the word
-OPEN to the sign above the door", "put the hat from picture 2 on her". It keeps the rest of the picture as it was.
-Edits are made with Qwen's editing model, Qwen-Image-Edit-2511 (Apache 2.0), which runs locally like MOSS-Image.
+**Edit** changes an image the way you tell it to: "make it night", "replace the dog with a cat", "add the word
+OPEN to the sign above the door". It keeps the rest of the image as it was.
 
 ## Making an edit
 
-1. Switch on **Start from image** and choose the picture, or click **Edit this picture** on one of your
-   pictures.
-2. Under **How**, choose **Edit**. (**Repaint** is the other way of working from a picture: MOSS-Image redraws it
-   from the prompt; see [Working from a picture](from-a-picture.md).)
-3. Write the change as the prompt, as an instruction. Say what to change and, if it helps, what to keep:
-   "change the jacket to red leather; keep her face and pose".
+1. Switch on **Start from image** and choose the image, or click **Use as Input** on one of your images.
+2. Under **How**, choose **Edit** (the default). The other choice, [Repaint](repainting.md), redraws the image
+   from your prompt.
+3. Write the change as the prompt, as an instruction: "change the jacket to red leather".
 4. Click **Generate**.
 
-The first time, Blokjutsu offers to download the editing model (about 58 GB). As with new pictures, the card
-shows the edit taking shape as the steps go by.
+**The first time**, Blokjutsu offers to download **the editing model** (about 58 GB). The card shows the edit
+taking shape as the steps go by.
 
-Edit redraws the whole picture, so even what you didn't ask to change can shift a little; faces especially.
-Saying what to keep helps: "sharpen this photo; keep every face exactly as it is".
+**Edit redraws the whole image**, so parts you didn't ask to change can shift a little, faces especially. Saying
+what to keep helps (for example, "sharpen this photo and keep every face exactly as it is"). For changes to one
+part only, see [Editing parts of an image](#editing-parts-of-an-image).
 
-## Using more than one picture
+## Using more than one image
 
-**Add picture…** adds up to two more pictures, shown as **Picture 2** and **Picture 3**. The picture being edited
-is picture 1. Refer to them by number in the instruction: "the woman from picture 1 wearing the dress from picture
-2", "put the cat from picture 1 on the sofa from picture 3". These are the names the model itself uses: it is shown
-the pictures labelled "Picture 1:", "Picture 2:" and so on.
+**Add up to two more images** in the box for reference images under the main image. Drop an image on it, or
+click it to choose one. The image being edited is **picture 1**, and the others are **picture 2** and **picture
+3**. Refer to them by number in the instructions: "the woman from picture 1 wearing the dress from picture 2".
+These are the names the model itself uses.
+
+Click any image, the one being edited included, to see it larger in a window of its own.
+
+## Making a new image from reference images
+
+**Leave the main box empty** and drop up to three images in the box for reference images. They become picture 1
+to picture 3, and Edit makes a new image from them instead of editing one. Set **Size** to the size the new image
+should be, and describe it, naming the images: "the knight from picture 1 and the dragon from picture 2 facing
+each other on a cliff at dawn".
+
+**Use one figure per reference image.** A character sheet with several views of one character can lead to
+several copies of the character in the result.
+
+## Editing parts of an image
+
+**Select Areas…** opens the image in a window where you draw boxes on it:
+
+- **Drag** on the image to draw a box. Drag a box to move it, or its handles to resize it.
+- **Give each box its own instruction**, such as "remove the phone and its tripod". The instruction box is
+  tinted yellow until you do.
+- **Up to six boxes.** Each is numbered in its own colour (1 red, 2 blue, 3 green, …).
+- **The Delete key** deletes the selected box. **Clear All** deletes them all.
+
+The prompt can still add anything that applies to the whole image.
+
+**The instructions are shown under the prompt**, exactly as sent ("Picture 2 is a copy of picture 1 with 2 areas
+marked…"). Blokjutsu draws your boxes on a copy of the image and gives the copy to the model too, so the model
+can see where they are.
+
+**Change only the selected areas** keeps everything outside the boxes exactly as it was. Without it, the model
+redraws the whole image, so faces and fine detail can drift. With it, only the boxed parts of the edit are
+pasted back onto the original, with soft edges.
+
+**Boxes take one of the three images** the model can read: with boxes, there is room for one reference image.
+Choosing a different image clears the boxes.
+
+## Extending or cropping
+
+**Extend (+) or crop (−)**, at the top of the same window, adds space on any side (a positive number of pixels)
+or cuts it off (a negative one). The new size and shape show under the image, and become the edit's **Size**.
+
+**Added space is filled in** to continue the scene. A prompt saying what should be there helps: "more of the
+beach, with the pier on the right". With **Change only the selected areas**, only the boxes and the added space
+change.
 
 ## Settings
 
-These work as for new pictures:
+These work as for new images:
 
-- **Size**: the edited picture's size, any multiple of 16. It starts at the size of the picture you chose, but can
-  be different: larger, smaller, or another shape, which the model recomposes for. Qwen's model does best near
-  1 megapixel; much larger takes longer and isn't sharper.
+- **Size**: the edited image's size. It starts at the size of the image you chose, but can be larger, smaller, or
+  another shape. Edits do best near 1 megapixel. Much larger takes longer and isn't sharper.
 - **Images**: several edits at once, each from its own seed.
 - **Seed**, **Steps**, **Adherence** and the **negative prompt** (used when Adherence is above 1).
 
-Under **Advanced options**, the sampler, shift, skip-layer and schedule settings are MOSS-Image's own: they are
-greyed out while Edit is chosen.
+**Edit keeps its own Steps, Adherence and LoRAs.** Switching between Repaint and Edit swaps them. Edit starts at
+30 steps and Adherence 4. At Adherence 1 an edit is twice as fast but follows the instructions less closely,
+unless a fast LoRA made for that setting is on.
 
-Edit keeps its own Steps,
-Adherence and LoRAs: switching between Repaint and Edit swaps them, so a fast editing LoRA's settings don't carry
-over to MOSS-Image. Qwen recommends 40 steps at Adherence 4; 30 steps is usually enough, and is where Edit starts.
-At Adherence 1 each step runs the model once instead of twice, the negative prompt isn't used, and the result
-follows the instruction less closely, unless a fast LoRA made for that setting is on.
-
-**Change**, **Select area to change**, layouts and Variations are for Repaint and new pictures, so they are hidden
-or switched off while Edit is chosen.
-
-## Fast editing LoRAs
-
-LoRAs made for Qwen-Image-Edit-2511 can be added to your LoRA library as usual; Blokjutsu files them under the
-editing model, and **Choose LoRAs…** shows them while Edit is chosen. Lightning LoRAs (such as
-`lightx2v/Qwen-Image-Edit-2511-Lightning`) make an edit in 4 steps at Adherence 1, many times faster; type their
-settings, `4 steps, adherence 1`, as the LoRA's **Settings** if its page doesn't give them, then use **Use its
-settings**. See [Fast LoRAs](loras.md#fast-loras-and-their-settings).
+**Not used by Edit:** Change, painting an area, layouts, Variations, and the sampler settings under Advanced
+options. They are hidden or greyed out while Edit is chosen.
 
 ## Speed and memory
 
-An edit reads the original picture as well as making the new one, so it costs more than a new picture of the same
-size: at 30 steps and Adherence 4, a 1280 × 1088 edit takes about 12 minutes on a Mac Studio (M3 Ultra), and a
-fraction of that with a 4-step LoRA. The first edit after starting Blokjutsu also loads the model, which takes a
-while before the first step. Editing and generating use different models (about 58 GB and 30 GB). On Macs with about
-128 GB of memory or more both stay loaded, so switching between them costs nothing; with less, or with **Low
-memory** on, Blokjutsu sets one aside to load the other, which takes a little while each time you switch.
+**Edits are slower** to generate than a new image of the same size, because the model has to read the original
+image as well as make the new one. At 30 steps and Adherence 4, a 1280 × 1088 edit takes about 12 minutes on a
+Mac Studio (M3 Ultra).
 
-Each edit records its instruction, the pictures it used and its settings; **Reuse settings** puts them back.
+**Every image adds time.** Each reference image costs about as much as the image being edited, and so does the
+copy with boxes. A 1136 × 1600 edit with areas takes about 24 minutes. Small edits are quicker, because their
+images are read small too.
+
+**The first edit after starting Blokjutsu** also loads the editing model, which takes a while before the first
+step. Editing and generating use different models (about 58 GB and 30 GB). On Macs with about 128 GB of memory
+or more, both stay loaded. With less, or with **Low memory** on, switching between Edit and the rest takes a
+little while each time.
+
+Each edit records its instructions, the images it used and its settings. **Reuse Settings** puts them back.
+
+## Fast editing LoRAs
+
+**LoRAs made for Qwen-Image-Edit-2511** can be added to your LoRA library as usual. **Choose LoRAs…** shows them
+while Edit is chosen. Lightning LoRAs (such as `lightx2v/Qwen-Image-Edit-2511-Lightning`) make an edit in 4 steps
+at Adherence 1, many times faster. If the LoRA's page doesn't give its settings, type `4 steps, adherence 1` as
+its **Settings**, then click **Use Its Settings**. See [Fast LoRAs](loras.md#fast-loras-and-their-settings).

@@ -61,7 +61,7 @@ def test_plain_prompts_are_not_layouts():
     (lambda d: d["summary"].update(caption=" "), "whole picture"),
     (lambda d: d.update(items=[]), "at least one box"),
     (lambda d: d["items"][0].update(text=""), "words"),
-    (lambda d: d["items"][1].update(caption=""), "description"),
+    (lambda d: d["items"][1].update(caption=""), "Describe"),
     (lambda d: d["items"][1].update(bbox=[224, 320, 1100, 896]), "edge"),
     (lambda d: d["items"][1].update(bbox=[300, 320, 300, 896]), "no area"),
     (lambda d: d["items"][1].update(label="shape"), "kind"),

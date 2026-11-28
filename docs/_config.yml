@@ -20,7 +20,7 @@ webmaster_verifications:
   google: 5L6KKnhEltqIRytarNM-gs-gbCA2oUPcF12Txlq2vko
 # The current release, used by _includes/download.html and the install steps.
 release:
-  version: 1.0.0
+  version: 2.0.0
   size: 360 MB
 exclude:
   - README.md

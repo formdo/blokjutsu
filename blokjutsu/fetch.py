@@ -270,7 +270,7 @@ def verify_candidates(client, local, probes):
         if all(r["same"] for r in results):
             return repo, sha, base, remote_map, remote
     raise RuntimeError("Neither " + " nor ".join(CAPTION_CANDIDATES) + " matches the MOSS text encoder exactly, "
-                       "so no captioning head was downloaded.")
+                       "so no captioning model was downloaded.")
 
 
 def fetch_caption_head(te_dir, out_dir):
@@ -300,7 +300,7 @@ def fetch_caption_head(te_dir, out_dir):
                 continue
             r.raise_for_status()
             (out / name).write_bytes(r.content)
-        status(f"Downloading the captioning head from {repo}…")
+        status(f"Downloading the captioning model from {repo}…")
         dtype, shape = stream_tensor(client, base + remote_map[HEAD], remote[HEAD], HEAD, out / HEAD_FILE,
                                      Throttle())
     (out / SOURCE_FILE).write_text(json.dumps(

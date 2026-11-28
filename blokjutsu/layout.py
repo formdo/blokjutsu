@@ -67,7 +67,7 @@ def check(draft):
     summary = draft["summary"]
     require(isinstance(summary, dict) and not set(summary) - SUMMARY_FIELDS,
             f"The summary may hold only {sorted(SUMMARY_FIELDS)}.")
-    _nonempty(summary.get("caption"), "The description of the whole picture")
+    require(isinstance(summary.get("caption"), str) and summary["caption"].strip(), "Describe the whole picture.")
     require(summary.get("canvas", "single") in CANVASES, f"canvas must be one of {', '.join(CANVASES)}.")
     for key in ("meta", "palette"):
         if key in summary:
@@ -79,9 +79,9 @@ def check(draft):
         name = _name(i, item) if isinstance(item, dict) else f"Box {i + 1}"
         require(isinstance(item, dict) and not set(item) - ITEM_FIELDS, f"{name} has fields a layout can't hold.")
         require(item.get("label") in LABELS, f"{name}: the kind must be object, character or text.")
-        _nonempty(item.get("caption"), f"{name}: the description")
+        require(isinstance(item.get("caption"), str) and item["caption"].strip(), f"Describe {name}.")
         if item["label"] == "text":
-            _nonempty(item.get("text"), f"{name}: the words")
+            require(isinstance(item.get("text"), str) and item["text"].strip(), f"Give {name} its words.")
         elif "text" in item:
             _nonempty(item["text"], f"{name}: the words")
         for key in ("tags", "palette"):

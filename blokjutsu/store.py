@@ -92,6 +92,7 @@ def save(root, params, image, embed=False, **extra):
     root.mkdir(parents=True, exist_ok=True)
     folder = _new_folder(root)
     path = folder / "image.png"
+    images = extra.pop("images", {})          # name → PIL image: what an edit was shown, or made before pasting
     copied = {}
     for name, stem in (("init_image", "input"), ("mask_image", "mask")):
         source = getattr(params, name)
@@ -99,6 +100,18 @@ def save(root, params, image, embed=False, **extra):
             copied[name] = stem + Path(source).suffix.lower()
             shutil.copy2(source, folder / copied[name])
             params = replace(params, **{name: str(folder / copied[name])})
+    kept, first = [], P.first_reference(params)
+    for i, source in enumerate(P.references(params)):
+        if Path(source).is_file():
+            name = f"picture-{i + first}{Path(source).suffix.lower()}"
+            shutil.copy2(source, folder / name)
+            kept.append(str(folder / name))
+        else:
+            kept.append(source)
+    if kept:
+        params = replace(params, references=json.dumps(kept, ensure_ascii=False))
+    for name, picture in images.items():           # never `image`: that is the picture being saved
+        write_png(picture, folder / name)
     created = time.time()
     record = P.to_record(params, path.name, created=created, **extra)
     record["blokjutsu"].update(copied)

@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
 )
 
 from .icons import icon
+from .image_input import show_picture
 from .theme import medium
 
 LEVELS = (("short", "Short"), ("medium", "Medium"), ("long", "Long"))
@@ -55,7 +56,10 @@ class ScaledImage(QWidget):
 
     def __init__(self, path, parent=None):
         super().__init__(parent)
-        self.pixmap = QPixmap(str(path))
+        self.path = str(path)
+        self.pixmap = QPixmap(self.path)
+        self.setCursor(Qt.PointingHandCursor)
+        self.setToolTip("Click to see it larger")
         policy = QSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         policy.setHeightForWidth(True)
         self.setSizePolicy(policy)
@@ -70,6 +74,11 @@ class ScaledImage(QWidget):
 
     def sizeHint(self):
         return QSize(240, self.heightForWidth(240))
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.LeftButton and not self.pixmap.isNull():
+            show_picture(self.path, self.window())
+        super().mouseReleaseEvent(event)
 
     def paintEvent(self, _):
         if self.pixmap.isNull():
@@ -88,7 +97,7 @@ class DescribeDialog(QDialog):
     again = Signal()
     cancel = Signal()
 
-    def __init__(self, image_path, request=None, parent=None, title="Describe image"):
+    def __init__(self, image_path, request=None, parent=None, title="Describe Image"):
         """image_path None: Enhance prompt, showing `request` (the prompt being enhanced) instead."""
         super().__init__(parent)
         self.setObjectName("sheet")
@@ -104,7 +113,7 @@ class DescribeDialog(QDialog):
         else:
             column.addWidget(heading("Your prompt"))
             column.addWidget(text_box(request or ""))
-        self.retry = QPushButton("Describe again" if image_path else "Enhance again")
+        self.retry = QPushButton("Describe Again" if image_path else "Enhance Again")
         self.retry.clicked.connect(self.again)
         close = QPushButton("Close")
         close.clicked.connect(self.reject)
@@ -153,7 +162,7 @@ class DescribeDialog(QDialog):
         self.texts = {}
         for key, name in LEVELS:
             box = text_box()
-            use = QPushButton("Use as prompt")
+            use = QPushButton("Use as Prompt")
             use.clicked.connect(lambda _=False, k=key: self.use.emit(self.texts[k].text()))
             copy = QPushButton(icon("copy"), "Copy")
             copy.clicked.connect(lambda _=False, k=key: QGuiApplication.clipboard().setText(self.texts[k].text()))

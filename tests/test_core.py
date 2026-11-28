@@ -136,18 +136,24 @@ def test_size_presets():
     for aspect in S.ASPECTS:
         a, b = S.ratio(aspect)
         listed = S.presets(aspect)
-        assert 5 <= len(listed) <= 16
+        assert 10 <= len(listed) <= 121
         for w, h in listed:
             assert w % 16 == 0 and h % 16 == 0 and w * b == h * a
+            assert min(w, h) >= S.MIN_SIDE and w * h <= S.MAX_AREA
             assert S.aspect_of(w, h) == aspect
     assert (512, 768) in S.presets("2:3")
+    assert (1600, 1200) in S.presets("4:3") and (1200, 1600) in S.presets("3:4")
+    assert (720, 480) in S.presets("3:2") and (1440, 960) in S.presets("3:2")
+    assert (1200, 1200) in S.presets("1:1")
+    assert [len(S.presets(a)) for a in ("16:9", "4:3", "3:2", "1:1")] == [10, 34, 49, 121]
+    assert S.presets("1:1")[0] == (128, 128) and S.presets("1:1")[-1] == (2048, 2048)
     assert S.aspect_of(1000, 600) is None
 
 
 def test_preset_labels_unique():
     from blokjutsu import sizes as S
     for aspect in S.ASPECTS:
-        labels = [S.label(w, h) for w, h in S.presets(aspect)]
+        labels = [(w, h) for w, h in S.presets(aspect)]
         assert len(set(labels)) == len(labels)
 
 
@@ -453,12 +459,13 @@ def test_ratio_label():
     assert S.ratio_label(1024, 768) == "4:3" and S.ratio_label(1000, 730) == "1.37:1"
 
 
-def test_upscale_choices():
+def test_same_shape_sizes():
     from blokjutsu import sizes as S
-    choices = S.scaled(1024, 960)
-    assert choices[0] == (1, 1024, 960) and (2, 2048, 1920) in choices
-    assert all(w % 16 == 0 and h % 16 == 0 and w * h <= S.MAX_MP * 1e6 for _, w, h in choices)
-    assert S.scale_label(2, 2048, 1920) == "3.9 MP (×2)"
+    assert S.same_shape(1008, 592) == [(1008, 592), (2016, 1184)]      # 63:37: itself and twice it
+    assert (480, 288) in S.same_shape(960, 576) and (1920, 1152) in S.same_shape(960, 576)
+    assert S.same_shape(1024, 768) == S.presets("4:3")
+    assert S.factor_label(2048, 1920, 1024) == "3.9 MP (×2)"
+    assert S.factor_label(1536, 1440, 1024) == "2.2 MP (×1.5)" and S.factor_label(1040, 976, 1024) == "1.0 MP"
 
 
 def test_caption_source_pin(tmp_path):

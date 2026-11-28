@@ -6,9 +6,8 @@ nav_order: 9
 
 # Examples
 
-Each grid below changes one setting and keeps everything else fixed, so you can see what that setting does;
-the last two sections show editing part of a picture and describing one. Each ends with a link to the page that
-explains it. Click any image to see it full size. The images are exactly as Blokjutsu made them, saved without loss.
+Each section of this page changes one setting and keeps everything else fixed, so you can see what that setting
+does, and ends with a link to the page that explains it. Click any image to see it full size.
 
 ## Samplers and steps
 
@@ -29,17 +28,17 @@ The four [samplers](reference.md#samplers) at 5, 10, 20, 30, and 50 steps, all w
 
 What to notice:
 
-- **Euler, DPM++ 2M, and UniPC settle on the same picture.** By 20 steps the three are almost identical, and
+- **Euler, DPM++ 2M, and UniPC settle on the same image.** By 20 steps the three are almost identical, and
   30 or 50 steps add little more for this prompt.
-- **DPM++ 2M and UniPC are usable at 10 steps,** while Euler is still hazy. Their 10-step pictures are sharp,
-  though the cat's pose and the framing differ from the settled picture.
+- **DPM++ 2M and UniPC are usable at 10 steps,** while Euler is still hazy. Their 10-step images are sharp,
+  though the cat's pose and the framing differ from the settled image.
 - **At 5 steps, every sampler is still soft and blurry.**
 - **Euler SDE keeps changing as the steps go up,** because it adds fresh randomness at every step. Here it drifted
   toward a busier room with a visible sunbeam, arguably closer to "shabby chic" and "a ray of sunshine," but a
-  different picture from the others.
+  different image from the others.
 
 So for this prompt, 20 steps with any of the first three is enough, and 30 is a safe choice in general. DPM++ 2M
-at 10 steps is a quick preview of the idea, though not of the exact picture you'd get with more steps.
+at 10 steps is a quick preview of the idea, though not of the exact image you'd get with more steps.
 
 [Steps](reference.md#steps) [Samplers](reference.md#samplers)
 {: .more}
@@ -68,16 +67,16 @@ Negative prompt: *dark, monochrome, Gundam*
 
 What to notice:
 
-- **At 1, guidance is off.** Each step takes half the time, but the picture barely follows the prompt: the
+- **At 1, guidance is off.** Each step takes half the time, but the image barely follows the prompt: the
   panels run together and most of the listed scenes are missing.
 - **At 2, the scenes appear,** but loosely drawn and in a different style.
-- **From 4 to 8, every listed panel is there,** and the pictures differ mainly in detail. 4 is the sweet spot, and
+- **From 4 to 8, every listed panel is there,** and the images differ mainly in detail. 4 is the sweet spot, and
   anything from 3 to 6 gives much the same result.
 - **At 16, colors and lines get harsh.** Very high or very low values add artifacts.
 
 The Japanese lettering is decoration: MOSS-Image writes plausible-looking fragments, not real dialogue, and at
 Adherence 8 some bubbles drift into Chinese. To get
-exact words, in any language, put them in the prompt in quotation marks (see [Writing prompts](prompts.md#text-in-pictures)).
+exact words, in any language, put them in the prompt in quotation marks (see [Writing prompts](prompts.md#text-in-images)).
 
 [Adherence](reference.md#adherence) [Writing prompts](prompts.md)
 {: .more}
@@ -102,7 +101,7 @@ Negative prompt: *blurry, low quality*
 
 What to notice:
 
-- **The picture changes with the size,** not just its sharpness: the same seed gives a different arrangement at
+- **The image changes with the size,** not just its sharpness: the same seed gives a different arrangement at
   each size.
 - **Around 1 MP and up, MOSS-Image does noticeably better,** even allowing for the extra pixels: proportions,
   hands, the lettering, and the details the prompt asks for (the phone on its tripod, the crowd on the bridge)
@@ -113,7 +112,7 @@ What to notice:
 
 ## Variations
 
-**Variations** at strengths 0, 0.10, 0.25, 0.50, 0.75, and 1.00, all from the same picture: the cat seed from
+**Variations** at strengths 0, 0.10, 0.25, 0.50, 0.75, and 1.00, all from the same image: the cat seed from
 [Samplers and steps](#samplers-and-steps) with a new prompt. 512 × 512, Adherence 4.
 
 > side view of a red tabby Maine coon cat lying on a bed in moonbeam, sleek modern apartment, digital RAW
@@ -125,16 +124,16 @@ What to notice:
 
 What to notice:
 
-- **Up to about 0.25, it's the same picture** with small changes: the skyline, the moon, the fur.
+- **Up to about 0.25, it's the same image** with small changes: the skyline, the moon, the fur.
 - **At 0.5 and 0.75, the room and the light change** while the idea stays.
-- **At 1.0, it's a new picture,** as different as a new seed.
+- **At 1.0, it's a new image,** as different as a new seed.
 
 [Variations](variations.md)
 {: .more}
 
-## Starting from a picture
+## Starting from an image
 
-A 1909–1911 baseball card of Cy Young as the starting picture, at **Change** 0.25, 0.50, 0.75, 0.80, 0.85, 0.90,
+A 1909–1911 baseball card of Cy Young as the starting image, at **Change** 0.25, 0.50, 0.75, 0.80, 0.85, 0.90,
 and 0.95. 368 × 640 (the card's own size), 50 steps, Adherence 6, seed 3078153374. Raising the size at the same
 time, to 1 megapixel say, would have upscaled the card as well.
 
@@ -165,7 +164,7 @@ What to notice:
 - **From 0.75 to 0.85, the prompt takes over the colors and clothes** (the white jersey, the red collar, sleeves,
   and cap, the sunset) and the caption reads as quoted, while the pose, framing, and border stay. By 0.85 it is a
   different man.
-- **At 0.90, a new picture on a similar card,** with the pitcher turned toward the camera; **at 0.95, a modern
+- **At 0.90, a new image on a similar card,** with the pitcher turned toward the camera; **at 0.95, a modern
   card** that keeps only the subject, the colors, and the general idea.
 - **Words come out right only when the prompt gives them in quotation marks,** and once Change is high enough to
   redraw them.
@@ -187,29 +186,31 @@ What to notice:
   reach. One seed brings the ball and a glove up in front of the body.
 - **A prompt can be followed too literally:** one seed prints the caption's quotation marks.
 
-[Working from a picture](from-a-picture.md#change)
+[Repainting images](repainting.md#change)
 {: .more}
 
-## Changing part of a picture
+## Changing part of an image
 
-The ice cream picture from the [home page](index.md), cropped to two bowls in the area editor, with the card
+The ice cream image from the [home page](index.md), cropped to two bowls in the area editor, with the card
 reading PLAIN painted so it can be rewritten:
 
-![The area editor: the ice cream picture cropped to the cherry and vanilla bowls, with the PLAIN card painted red so it can be rewritten](assets/screenshots/area-editor.webp)
+![The area editor: the ice cream image cropped to the cherry and vanilla bowls, with the PLAIN card painted red so it can be rewritten](assets/screenshots/area-editor.webp)
 
 The result, with a prompt that names the cards "CHERRY" and "VANILLA", at **Change** 0.90. Only the painted card
 changed; the original is below it in the history.
 
-![The main window after the change: the cropped picture with the card now reading VANILLA at the top of the history, the original three-bowl picture below it, and on the left the starting picture with its painted card and Change set to 0.90](assets/screenshots/inpainted.webp)
+![The main window after the change: the cropped image with the card now reading VANILLA at the top of the history, the original three-bowl image below it, and on the left the starting image with its painted card and Change set to 0.90](assets/screenshots/inpainted.webp)
 
-[Changing part of a picture](from-a-picture.md#changing-part-of-a-picture)
+[Changing part of an image](repainting.md#changing-part-of-an-image)
 {: .more}
 
-## Describing a picture
+## Describing an image
 
-![The Describe image window: a 1942 black-and-white photograph of two women and a child cycling in a park, with short, medium, and long descriptions beside it, each with Use as prompt and Copy buttons](assets/screenshots/describe.webp)
+![The Describe Image window: a 1942 black-and-white photograph of two women and a child cycling in a park, with short, medium, and long descriptions beside it, each with Use as Prompt and Copy buttons](assets/screenshots/describe.webp)
 
-Describe image on a 1942 photograph. The long description even reads the negative number in the corner.
+Describe Image on a [1942 photograph](assets/examples/describing/sunday-cyclists-1942.jpg). The negative
+number in the corner is read, reported as a watermark, and kept out of the descriptions, so a prompt made from
+them doesn't ask for it.
 *Photograph: Marjory Collins, "Sunday cyclists in East Potomac Park, Washington, D.C.", June–July 1942. Library of
 Congress, Farm Security Administration/Office of War Information collection; public domain.
 [loc.gov/item/2017825632](https://www.loc.gov/item/2017825632/){:target="_blank"}*

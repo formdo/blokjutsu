@@ -1,0 +1,136 @@
+{
+  "width": 912,
+  "height": 1280,
+  "bbox_coord_space": "abs",
+  "bbox_format": "xyxy",
+  "summary": {
+    "caption": "A collectible fantasy role-playing game card from the Starfall Saga: a red-framed Fighter card showing the Meteor Ronin, a young wandering swordsman who carries a sword forged from a fallen star, under a night sky streaked with meteors",
+    "meta": [
+      "1970s Japanese TV anime cel",
+      "bold black ink outlines",
+      "flat cel shading",
+      "hand-painted watercolour background",
+      "slightly faded broadcast colour",
+      "trading card"
+    ]
+  },
+  "items": [
+    {
+      "label": "object",
+      "caption": "Rounded card frame of red enamel edged in polished chrome, with small eight-pointed starbursts at the corners",
+      "bbox": [
+        0,
+        0,
+        912,
+        1280
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Large bold white italic lettering with a black outline, anime title style",
+      "text": "Meteor Ronin",
+      "bbox": [
+        64,
+        48,
+        688,
+        128
+      ]
+    },
+    {
+      "label": "object",
+      "caption": "Round chrome medallion with a red enamel starburst behind the number",
+      "bbox": [
+        704,
+        32,
+        880,
+        192
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Big bold white numeral with a black outline",
+      "text": "7",
+      "bbox": [
+        752,
+        64,
+        832,
+        160
+      ]
+    },
+    {
+      "label": "character",
+      "caption": "A young ronin with spiky black hair and a long red scarf, in a dark blue kimono with white sash, drawing a katana whose blade glows with pale blue starlight, crouched on a temple roof, meteors streaking across a purple night sky behind him",
+      "bbox": [
+        64,
+        208,
+        848,
+        720
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Bold red capital letters, widely spaced",
+      "text": "FIGHTER",
+      "bbox": [
+        96,
+        736,
+        816,
+        800
+      ]
+    },
+    {
+      "label": "object",
+      "caption": "Cream panel with a thin red border, rounded corners",
+      "bbox": [
+        64,
+        816,
+        848,
+        1120
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Bold black lettering",
+      "text": "Shard Strike",
+      "bbox": [
+        112,
+        840,
+        800,
+        896
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Plain black sans-serif lettering, two lines",
+      "text": "Deal 3 damage. If a star shard is in play, strike twice.",
+      "bbox": [
+        112,
+        912,
+        800,
+        1008
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Small italic dark grey lettering",
+      "text": "The sky fell once. I caught a piece of it.",
+      "bbox": [
+        112,
+        1024,
+        800,
+        1088
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Bold white capital letters on a red band, evenly spaced",
+      "text": "STR 16 · CON 13 · CHA 9",
+      "bbox": [
+        96,
+        1152,
+        816,
+        1216
+      ]
+    }
+  ]
+}

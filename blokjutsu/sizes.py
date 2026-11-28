@@ -1,14 +1,14 @@
 """Exact-ratio size presets on a multiple-of-16 grid, and the size-step choices."""
 from __future__ import annotations
 
+from fractions import Fraction
 from math import gcd
 
 ASPECTS = ("16:9", "3:2", "4:3", "1:1", "3:4", "2:3", "9:16")
 STEPS = (16, 32, 64, 128, 256, 512, 1024, 2048)
 DEFAULT_STEP = 128
-MIN_MP, MAX_MP = 0.065, 4.2       # 256 × 256 to about 2048 × 2048
-GRIDS = (16, 32, 64, 128)
-MAX_PRESETS = 16
+MIN_SIDE = 128                    # px: the shorter side, at least
+MAX_AREA = 2048 * 2048            # px: about 4.2 MP, a practical limit (time, memory, quality), not the model's
 
 
 def ratio(aspect):
@@ -16,26 +16,24 @@ def ratio(aspect):
     return a, b
 
 
-def _exact(a, b, grid):
-    """All (w, h) = (a·m, b·m) with both sides multiples of `grid` and area in [MIN_MP, MAX_MP] megapixels."""
-    unit_w, unit_h = grid // gcd(a, grid), grid // gcd(b, grid)
+def presets(aspect):
+    """Every size of this exact shape with both sides multiples of 16, the shorter side at least MIN_SIDE and the
+    area at most MAX_AREA, smallest first."""
+    return same_shape(*ratio(aspect))
+
+
+def same_shape(width, height):
+    """Every size of exactly the shape width:height on the 16-pixel grid, within MIN_SIDE and MAX_AREA."""
+    g = gcd(width, height)
+    a, b = width // g, height // g
+    unit_w, unit_h = 16 // gcd(a, 16), 16 // gcd(b, 16)     # smallest m with a·m and b·m multiples of 16
     unit = unit_w * unit_h // gcd(unit_w, unit_h)
     out, m = [], unit
-    while a * m * b * m <= MAX_MP * 1e6:
-        if a * m * b * m >= MIN_MP * 1e6:
+    while a * m * b * m <= MAX_AREA:
+        if min(a, b) * m >= MIN_SIDE:
             out.append((a * m, b * m))
         m += unit
     return out
-
-
-def presets(aspect):
-    """Sizes on the finest grid that keeps the menu to MAX_PRESETS entries."""
-    a, b = ratio(aspect)
-    for grid in GRIDS:
-        sizes = _exact(a, b, grid)
-        if len(sizes) <= MAX_PRESETS:
-            return sizes
-    return sizes[:MAX_PRESETS]
 
 
 def aspect_of(width, height):
@@ -46,10 +44,10 @@ def aspect_of(width, height):
 
 
 def label(width, height):
-    """Megapixels to one significant figure below 1 MP, else to one decimal place: 0.4 MP, 0.07 MP, 1.3 MP."""
+    """Megapixels to one decimal place, always shown (1.0 MP), so the stepper's text holds still while it steps;
+    two places below 0.1 MP, where one would read 0.0."""
     mp = width * height / 1e6
-    short = f"{mp:.1g}"
-    return f"{short} MP" if float(short) < 1 else f"{mp:.1f} MP"
+    return f"{mp:.2f} MP" if mp < 0.095 else f"{mp:.1f} MP"
 
 
 def ratio_label(width, height):
@@ -57,19 +55,10 @@ def ratio_label(width, height):
     return aspect_of(width, height) or f"{width / height:.2f}:1"
 
 
-SCALES = (1, 1.5, 2, 2.5, 3, 4)
+FACTORS = (Fraction(1, 2), Fraction(3, 2), Fraction(2), Fraction(5, 2), Fraction(3), Fraction(4))
 
 
-def scaled(width, height, max_mp=MAX_MP):
-    """Upscaling choices for a size that matches no preset: (factor, w, h) for each factor in SCALES whose
-    area stays within max_mp, each side rounded to the nearest multiple of 16."""
-    out = []
-    for k in SCALES:
-        w, h = (max(16, round(side * k / 16) * 16) for side in (width, height))
-        if w * h <= max_mp * 1e6:
-            out.append((k, w, h))
-    return out
-
-
-def scale_label(k, width, height):
-    return f"{label(width, height)} (×{k:g})" if k != 1 else label(width, height)
+def factor_label(width, height, base_width):
+    """Megapixels, and the scale from a starting width when it is a round one: 2.4 MP (×1.5)."""
+    k = Fraction(width, base_width) if base_width else None
+    return f"{label(width, height)} (×{float(k):g})" if k in FACTORS else label(width, height)

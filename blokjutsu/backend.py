@@ -280,6 +280,16 @@ def edit_preview(pipe, x0, height, width):
     return image.permute(1, 2, 0).cpu().numpy()
 
 
+CONDITION_AREA = (512 * 512, 1024 * 1024)      # the pictures an edit reads: at least, and at most, this many pixels
+
+
+def reading_area(width, height):
+    """How many pixels each picture is read at: Qwen's pipeline reads every picture at about 1 megapixel, which for
+    a small edit costs more than making it; matched to the output instead, between the limits above."""
+    low, high = CONDITION_AREA
+    return max(low, min(high, width * height))
+
+
 def edit_source(path):
     """A picture to edit, upright and in RGB."""
     from PIL import Image, ImageOps
@@ -443,7 +453,7 @@ class Backend:
         from . import describe as D
 
         if not D.head_ready():
-            raise CaptionHeadMissing("Captioning needs a one-time download: File → Download Captioning Head…")
+            raise CaptionHeadMissing("Captioning needs a one-time download: File → Download Captioning Model…")
         self.ensure_loaded(model, True, on_stage)
         on_stage("describe", D.MAX_TOKENS[thinking])
         try:
@@ -505,7 +515,13 @@ class Backend:
         P.validate(p)
         R.check_entries(p.loras, M.family_of(p.model))
         self.apply_loras(p, self.edit.transformer, "edit_loras_key")
-        images = [edit_source(path) for path in [p.init_image, *P.references(p)]]
+        from . import areas as A
+
+        source = edit_source(p.init_image) if p.init_image else None    # none: a new picture from references
+        marked_areas = A.loads(p.areas) if source else []
+        marks = A.draw_marks(source, marked_areas) if marked_areas else None
+        images = [*([source] if source else []), *(edit_source(path) for path in P.references(p)),
+                  *([marks] if marks else [])]             # the marked copy last: references keep their numbers
 
         def step_end(pipe, i, t, tensors):
             on_step(i + 1, p.steps)
@@ -523,6 +539,8 @@ class Backend:
             state["denoise"] = state["denoise"] or now
             if on_preview is None or state["step"] >= p.steps:
                 return
+            if not p.init_image and state["step"] < max(3, p.steps // 8):
+                return                     # from references alone, the first guesses are only colour noise
             if state["spent"] > EDIT_PREVIEW_SHARE * (now - state["denoise"]):
                 return
             try:
@@ -535,6 +553,9 @@ class Backend:
         noise_device = p.noise_device if p.noise_device in ("cpu", self.device) else "cpu"
         start = time.monotonic()
         watch_steps(self.edit.scheduler, on_step_output)
+        from diffusers.pipelines.qwenimage import pipeline_qwenimage_edit_plus as plus
+        standard = plus.VAE_IMAGE_SIZE
+        plus.VAE_IMAGE_SIZE = reading_area(p.width, p.height)
         try:
             on_stage("encode", 0)
             if cancelled():
@@ -544,10 +565,24 @@ class Backend:
                               generator=torch.Generator(noise_device).manual_seed(p.seed),
                               callback_on_step_end=step_end).images[0]
         finally:
+            plus.VAE_IMAGE_SIZE = standard
             self.edit.scheduler.__dict__.pop("step", None)       # take the watcher off again
             self._empty_cache()
-        return image, dict(elapsed_seconds=round(time.monotonic() - start, 2), device=self.device,
-                           versions=library_versions())
+        meta = dict(elapsed_seconds=round(time.monotonic() - start, 2), device=self.device,
+                    versions=library_versions())
+        if marks is not None:
+            meta["images"] = {"marks.png": marks}                # what the model was shown as picture 2
+        paste = marked_areas + A.margin_areas(P.added_margins(p))
+        if p.keep_rest and paste:
+            meta.setdefault("images", {})
+            pasted, shift = A.keep_rest(source, image, paste)
+            if shift is not None:
+                meta["images"]["edited.png"] = image             # the whole edit, before pasting
+                meta["pasted_shift"] = list(shift)
+                image = pasted
+            else:
+                log.warning("Not pasting the areas back: the edit isn't the original's shape.")
+        return image, meta
 
     def generate(self, p, on_stage, on_step, cancelled, on_preview=None):
         """Run one image; returns (PIL.Image, app-metadata dict). on_preview receives (H, W, 3) uint8."""
@@ -692,7 +727,7 @@ class FakeBackend:
         from PIL import Image
 
         if "caption" in self.missing:
-            raise CaptionHeadMissing("Captioning needs a one-time download: File → Download Captioning Head…")
+            raise CaptionHeadMissing("Captioning needs a one-time download: File → Download Captioning Model…")
         if request is not None:
             size = "imagined"
         else:

@@ -6,10 +6,10 @@ nav_order: 2
 
 # Speed and memory
 
-## How long a picture takes
+## How long an image takes
 
-Time grows with **Steps** and with picture size (a little faster than the number of pixels). The card for each
-picture shows the time so far and an estimate of the time left, and the time taken is saved with it.
+Time grows with **Steps** and with image size (a little faster than the number of pixels). The card for each
+image shows the time so far and an estimate of the time left, and the time taken is saved with it.
 
 Measured one image at a time on two Macs, in minutes and seconds:
 
@@ -34,18 +34,18 @@ the M3 Ultra for small images, and about 1.4 times as fast at 2 megapixels and u
 Ways to go faster:
 
 - Fewer **Steps** while exploring (12–20), more (40–50) for the keeper
-- Smaller sizes while exploring, then [make the favorite bigger](from-a-picture.md#upscaling-making-a-picture-bigger)
-- A low **Change** when starting from a picture runs only the last few steps.
-- Explore at few steps, then remake the one you like with more: **Reuse settings** on its card and raise
-  **Steps**. With the same seed you get a similar picture with sharper detail and often higher contrast. From
-  about 20 steps up the picture itself barely changes; below that, the composition can still shift, especially
+- Smaller sizes while exploring, then [make the favorite bigger](repainting.md#making-an-image-bigger)
+- A low **Change** when starting from an image runs only the last few steps.
+- Explore at few steps, then remake the one you like with more: **Reuse Settings** on its card and raise
+  **Steps**. With the same seed you get a similar image with sharper detail and often higher contrast. From
+  about 20 steps up the image itself barely changes; below that, the composition can still shift, especially
   with DPM++ 2M and UniPC (see the [examples](examples.md#samplers-and-steps)).
 
-The first picture after Blokjutsu starts is slower: the model is loaded from disk and prepared.
+The first image after Blokjutsu starts is slower: the model is loaded from disk and prepared.
 
 ## Memory
 
-MOSS-Image has two large parts: the picture model (about 10 GB) and the text encoder that reads prompts (about
+MOSS-Image has two large parts: the image model (about 10 GB) and the text encoder that reads prompts (about
 17 GB). Together with everything else they need about 30 GB of memory; the most we have measured is 29 GB.
 
 | Mac memory | what to expect |
@@ -55,9 +55,9 @@ MOSS-Image has two large parts: the picture model (about 10 GB) and the text enc
 | 32–36 GB | works; turn on **Low memory** (Blokjutsu does this for you); other apps open will slow it down |
 | 24 GB or less | very slow or fails: macOS has to swap to disk |
 
-**Low memory** (in Advanced options) sets the text encoder aside after reading each prompt. A new prompt then
+**Low memory** (in Settings…) sets the text encoder aside after reading each prompt. A new prompt then
 pauses for a few seconds while it reloads; the same prompt again does not.
 
 ## Disk
 
-About 5 GB for the app and its libraries, about 30 GB for the model, and 1–5 MB per picture.
+About 5 GB for the app and its libraries, about 30 GB for the model, and 1–5 MB per image.

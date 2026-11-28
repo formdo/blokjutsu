@@ -1,7 +1,7 @@
 """The one place the app asks to use the network: a consent page, then progress, then the outcome.
 
 The same dialog serves first launch (model missing), File → Download Model…, and
-File → Download Captioning Head…. The download runs in a child process (fetch.py) with offline mode lifted
+File → Download Captioning Model…. The download runs in a child process (fetch.py) with offline mode lifted
 for that process alone.
 """
 from __future__ import annotations
@@ -79,7 +79,7 @@ def model_spec(model, first_run=False, fake=False):
 def caption_spec(text_encoder_dir, fake=False):
     first, second = CAPTION_CANDIDATES
     return DownloadSpec(
-        "caption", "Download captioning head", "Download the captioning head?",
+        "caption", "Download captioning model", "Download the captioning model?",
         "Describe Image uses MOSS-Image's own text encoder, which can also read images. The model was "
         "published without its final output layer, so that one layer is downloaded from Qwen.",
         (("What", f"The output layer (lm_head) of {first} or {second}, whichever is identical to MOSS's text "
@@ -133,16 +133,26 @@ class DownloadDialog(QDialog):
         self.setWindowTitle(spec.title)
         self.setFixedWidth(WIDTH)
         self.pages = QStackedWidget()
+        self.spinner = BlockSpinner(ICON)  # takes the icon's place while downloading: one moving logo, not two
+        self.spinner.hide()
         self.pages.addWidget(self._consent_page())
         self.pages.addWidget(self._progress_page())
         self.pages.addWidget(self._result_page())
         outer = QHBoxLayout(self)
         outer.setContentsMargins(MARGIN, MARGIN, MARGIN, 16)
         outer.setSpacing(SPACING)
-        icon = QLabel()
-        icon.setPixmap(QApplication.windowIcon().pixmap(ICON, ICON))
-        icon.setAlignment(Qt.AlignTop)
-        outer.addWidget(icon, 0, Qt.AlignTop)
+        self.icon = QLabel()
+        self.icon.setPixmap(QApplication.windowIcon().pixmap(ICON, ICON))
+        self.icon.setAlignment(Qt.AlignTop)
+        slot = QVBoxLayout()
+        slot.setContentsMargins(0, 0, 0, 0)
+        slot.addWidget(self.icon, 0, Qt.AlignTop | Qt.AlignHCenter)
+        slot.addWidget(self.spinner, 0, Qt.AlignTop | Qt.AlignHCenter)
+        slot.addStretch(1)
+        icon_slot = QWidget()
+        icon_slot.setLayout(slot)
+        icon_slot.setFixedWidth(ICON)
+        outer.addWidget(icon_slot, 0, Qt.AlignTop)
         outer.addWidget(self.pages, 1)
 
     # pages
@@ -157,7 +167,7 @@ class DownloadDialog(QDialog):
         v.addLayout(self._facts())
         v.addWidget(text_label("Nothing is downloaded unless you click " + self.spec.action + ". "
                                "Blokjutsu uses the internet only for downloads like this one.", muted=True))
-        later = QPushButton("Not now")
+        later = QPushButton("Not Now")
         later.setAutoDefault(False)          # otherwise, having focus first, it takes over the default role
         later.clicked.connect(self.reject)
         go = QPushButton(self.spec.action)
@@ -191,11 +201,7 @@ class DownloadDialog(QDialog):
         v.addWidget(text_label(self.spec.heading.rstrip("?").replace("Download", "Downloading", 1) + "…",
                                bold=True, size=1.15))
         self.status = text_label("Starting…")
-        self.spinner = BlockSpinner()
-        self.spinner.hide()
         busy = QHBoxLayout()
-        busy.setSpacing(12)
-        busy.addWidget(self.spinner, 0, Qt.AlignTop)
         busy.addWidget(self.status, 1)
         self.bar = QProgressBar()
         self.bar.setRange(0, 0)
@@ -221,14 +227,14 @@ class DownloadDialog(QDialog):
         self.details.setLineWrapMode(QPlainTextEdit.WidgetWidth)
         self.details.setMinimumHeight(180)
         self.details.hide()
-        self.show_details = QPushButton("Show details")
+        self.show_details = QPushButton("Show Details")
         self.show_details.setAutoDefault(False)
         self.show_details.clicked.connect(self._toggle_details)
         v.addWidget(self.result_heading)
         v.addWidget(self.result_text)
         v.addWidget(self.details)
         v.addStretch(1)
-        self.retry = QPushButton("Try again")
+        self.retry = QPushButton("Try Again")
         self.retry.setAutoDefault(False)
         self.retry.clicked.connect(self.start)
         self.close_button = QPushButton("Close")
@@ -241,7 +247,7 @@ class DownloadDialog(QDialog):
 
     def _toggle_details(self):
         self.details.setVisible(not self.details.isVisible())
-        self.show_details.setText("Hide details" if self.details.isVisible() else "Show details")
+        self.show_details.setText("Hide Details" if self.details.isVisible() else "Show Details")
         self.adjustSize()
 
     # process
@@ -252,6 +258,8 @@ class DownloadDialog(QDialog):
         self.status.setText("Connecting to huggingface.co…")
         self.detail.setText("")
         self.started, self.first, self.files, self.bytes_text = time.monotonic(), None, None, ""
+        self.icon.hide()
+        self.spinner.show()
         self.spinner.start()
         self.failure, self.buffer = None, b""
         self.details.clear()
@@ -321,11 +329,13 @@ class DownloadDialog(QDialog):
     def _finished(self, code, status):
         self.process = None
         self.spinner.stop()
+        self.spinner.hide()
+        self.icon.show()
         self.pages.setCurrentIndex(2)
         if code == 0 and status == QProcess.NormalExit:
             self.result_heading.setText("Download complete")
             self.result_text.setText({"model": "The model is ready. Blokjutsu now runs locally, without the network.",
-                                      "caption": "Describe image and Enhance prompt are ready. Blokjutsu now runs locally, without the network."}
+                                      "caption": "Describe Image and Enhance Prompt are ready. Blokjutsu now runs locally, without the network."}
                                      [self.spec.kind])
             self.retry.hide()
             self.succeeded.emit(self.spec.kind)
@@ -338,7 +348,7 @@ class DownloadDialog(QDialog):
         else:
             self.result_heading.setText("Download failed")
             self.result_text.setText(self.failure or f"The download process exited with code {code}.")
-            self.retry.setText("Try again")
+            self.retry.setText("Try Again")
             self.retry.show()
             if not self.details.isVisible():
                 self._toggle_details()

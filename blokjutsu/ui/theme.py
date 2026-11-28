@@ -43,6 +43,8 @@ QWidget#sheetPanel, QScrollArea#sheetScroll, QScrollArea#sheetScroll > QWidget#q
 QSplitter#sheetSplitter::handle {{ background: transparent; }}
 QFrame#card {{ background: transparent; border: none; border-bottom: 1px solid {hairline}; }}
 QSplitter::handle {{ background: {hairline}; }}
+QSplitter#panelSplitter::handle {{ background: transparent; }}
+QLabel#toDo {{ background: {warning_tint}; border-radius: 6px; padding: 4px 8px; margin-left: 5px; }}
 QFrame#hairline {{ background: {hairline}; border: none; }}
 QProgressBar {{ background: {tint}; border: none; border-radius: 3px; max-height: 6px; min-height: 6px; }}
 QProgressBar::chunk {{ background: {brand}; border-radius: 3px; }}
@@ -51,6 +53,8 @@ QPlainTextEdit#promptEdit {{
     background: {base}; border: 1px solid {hairline}; border-radius: 10px; padding: 5px;
 }}
 QPlainTextEdit#promptEdit:focus {{ border: 2px solid {accent}; padding: 4px; }}
+QPlainTextEdit#promptEdit[missing="true"] {{ background: {warning_soft}; }}
+QListWidget#boxList {{ background: {base}; border: 1px solid {hairline}; border-radius: 10px; padding: 4px; }}
 QLabel#textBox {{
     background: {base}; border: 1px solid {hairline}; border-radius: 10px; padding: 8px 10px;
 }}
@@ -89,6 +93,13 @@ QPushButton, QToolButton#folderButton {{
 QPushButton:hover, QToolButton#folderButton:hover {{ background: {tint_hover}; }}
 QPushButton:pressed, QToolButton#folderButton:pressed {{ background: {tint_pressed}; }}
 QPushButton:disabled {{ color: {muted}; }}
+QToolButton#modelMenu {{
+    background: {tint}; border: 1px solid transparent; border-radius: 8px; padding: 5px 8px; min-height: 20px;
+}}
+QToolButton#modelMenu:hover {{ background: {tint_hover}; }}
+QToolButton#modelMenu::menu-indicator {{ image: none; width: 0; }}
+QPushButton#sizeLink {{ background: transparent; border: none; color: {muted}; padding: 0; min-height: 0; }}
+QPushButton#sizeLink:hover {{ color: {accent}; text-decoration: underline; }}
 
 QPushButton#destructive {{ color: {danger}; background: {danger_tint}; }}
 QPushButton#destructive:hover {{ background: {danger_hover}; }}
@@ -134,6 +145,8 @@ def colors(palette):
         brand_pressed=mix(ACCENT, QColor(0, 0, 0), 0.15).name(),
         medium=MEDIUM,
         danger=(QColor(255, 69, 58) if dark else QColor(215, 0, 21)).name(),
+        warning_tint=mix(ground, QColor(255, 179, 0), 0.22 if dark else 0.16).name(),
+        warning_soft=mix(base, QColor(255, 179, 0), 0.12 if dark else 0.08).name(),
         danger_tint=mix(ground, QColor(215, 0, 21), 0.16 if dark else 0.06).name(),
         danger_hover=mix(ground, QColor(215, 0, 21), 0.26 if dark else 0.12).name(),
         up=(RESOURCES / "chevron-up.svg").as_posix(),
