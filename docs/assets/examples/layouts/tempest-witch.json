@@ -1,0 +1,138 @@
+{
+  "width": 912,
+  "height": 1280,
+  "bbox_coord_space": "abs",
+  "bbox_format": "xyxy",
+  "summary": {
+    "caption": "A collectible fantasy role-playing game card from the Realm of the Storm Sigil: a violet-framed Wizard card showing the Tempest Witch, a sorceress who calls lightning down from a black sky above a ruined ziggurat",
+    "meta": [
+      "1960s sword and sorcery comic book",
+      "Ben-Day halftone dots",
+      "heavy black ink",
+      "four-colour printing",
+      "newsprint texture",
+      "dynamic foreshortening",
+      "crackling energy",
+      "trading card"
+    ]
+  },
+  "items": [
+    {
+      "label": "object",
+      "caption": "Card frame printed in flat violet with a heavy black ink border and a rough newsprint edge",
+      "bbox": [
+        0,
+        0,
+        912,
+        1280
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Huge hand-lettered comic logo letters, red with a black outline and a yellow drop shadow",
+      "text": "Tempest Witch",
+      "bbox": [
+        64,
+        48,
+        688,
+        128
+      ]
+    },
+    {
+      "label": "object",
+      "caption": "Jagged yellow comic burst, outlined in black, behind the number",
+      "bbox": [
+        704,
+        32,
+        880,
+        192
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Big bold black numeral, hand-lettered",
+      "text": "8",
+      "bbox": [
+        752,
+        64,
+        832,
+        160
+      ]
+    },
+    {
+      "label": "character",
+      "caption": "A fierce sorceress with wild silver hair and a violet cloak, arms raised, lightning crackling from her hands, standing on the steps of a ruined ziggurat under a black storm sky, drawn with dramatic foreshortening",
+      "bbox": [
+        64,
+        208,
+        848,
+        720
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Bold black hand-lettered comic capitals",
+      "text": "WIZARD",
+      "bbox": [
+        96,
+        736,
+        816,
+        800
+      ]
+    },
+    {
+      "label": "object",
+      "caption": "Yellow comic caption box with a black ink outline and square corners",
+      "bbox": [
+        64,
+        816,
+        848,
+        1120
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Bold black hand-lettered comic capitals",
+      "text": "Call the Thunder",
+      "bbox": [
+        112,
+        840,
+        800,
+        896
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Black hand-lettered comic book lettering, two lines",
+      "text": "Every enemy loses 2. Discard a card to make it 4.",
+      "bbox": [
+        112,
+        912,
+        800,
+        1008
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Italic black hand-lettered comic lettering",
+      "text": "The storm answers only to those it fears.",
+      "bbox": [
+        112,
+        1024,
+        800,
+        1088
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Bold white hand-lettered capitals on a black band",
+      "text": "STR 8 · CON 11 · CHA 17",
+      "bbox": [
+        96,
+        1152,
+        816,
+        1216
+      ]
+    }
+  ]
+}

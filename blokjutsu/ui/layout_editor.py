@@ -1,26 +1,33 @@
 """Layout editor: boxes on a canvas the size of the picture, each with a kind, a description and, for text, its
 words; plus a description of the whole picture. Drag on empty canvas to draw a box; drag a box to move it, its
-handles to resize it. Edges and centres snap to the canvas and to other boxes. Everything is kept on close.
+handles to resize it. Edges and centres snap to the canvas and to other boxes; the draft is kept however it closes.
 """
 from __future__ import annotations
 
 import copy
+import html
+import re
 
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QImage, QPainter, QPalette, QPen
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QPlainTextEdit,
-    QPushButton, QSpinBox, QVBoxLayout, QWidget,
+    QCheckBox, QComboBox, QDialog, QFrame, QHBoxLayout, QLabel, QListWidget, QPlainTextEdit, QPushButton,
+    QScrollArea, QVBoxLayout, QWidget,
 )
 
 from .. import layout as L
+from .panel_splitter import PanelSplitter
+from .resize_handle import ResizeHandle
+from .theme import enlarge, medium, window_background
 
-KINDS = {"object": "Object", "character": "Person or character", "text": "Text"}
+KINDS = {"object": "Object", "character": "Character", "text": "Text"}
 COLORS = {"object": QColor(47, 111, 216), "character": QColor(138, 79, 216), "text": QColor(216, 104, 47)}
 GUIDE = QColor(230, 0, 140)
 PAD = 16              # view px around the canvas
 HANDLE = 7            # view px, side of a resize handle
 SNAP = 6              # view px within which an edge or centre snaps
+EDGE = 5              # view px kept clear of a top-left page, so the handles on its edges show whole
+GRID = 16             # canvas px: dragged edges land on multiples of this (Option-drag for single pixels)
 MIN_SIDE = 8          # canvas px, smallest box
 TEXT_FLAGS = int((Qt.AlignLeft | Qt.AlignTop).value) | int(Qt.TextWordWrap.value)
 HANDLES = ("tl", "t", "tr", "r", "br", "b", "bl", "l")
@@ -32,6 +39,27 @@ CURSORS = {"tl": Qt.SizeFDiagCursor, "br": Qt.SizeFDiagCursor, "tr": Qt.SizeBDia
 def label_of(item):
     words = (item.get("text") or "").strip()
     return words.replace("\n", " / ") if item["label"] == "text" and words else item.get("caption", "").strip()
+
+
+def heading(text):
+    label = medium(QLabel(text))
+    enlarge(label, 1.2)
+    return label
+
+
+def stacked(title, edit, height):
+    """A text box with its label above and a resize handle below, as in the main window."""
+    edit.setObjectName("promptEdit")             # rounded, as the main window's
+    handle = ResizeHandle(edit)
+    handle.set_height(height)
+    label = QLabel(title)
+    label.setContentsMargins(3, 0, 0, 3)          # in from the rounded corner, and clear of the box
+    box = QVBoxLayout()
+    box.setSpacing(3)
+    box.addWidget(label)
+    box.addWidget(edit)
+    box.addWidget(handle)
+    return box
 
 
 def list_text(item):
@@ -55,6 +83,7 @@ class Canvas(QWidget):
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.StrongFocus)
         self.setMinimumSize(480, 360)
+        self.top_left = False       # page at the top left, flush with what's under it, rather than centred
 
     @property
     def items(self):
@@ -62,12 +91,17 @@ class Canvas(QWidget):
 
     # geometry
 
+    def pad(self):
+        return EDGE if self.top_left else PAD
+
     def scale(self):
         w, h = self.draft["width"], self.draft["height"]
-        return min((self.width() - 2 * PAD) / w, (self.height() - 2 * PAD) / h)
+        return min((self.width() - 2 * self.pad()) / w, (self.height() - 2 * self.pad()) / h)
 
     def origin(self):
         s = self.scale()
+        if self.top_left:
+            return QPointF(EDGE, EDGE)
         return QPointF((self.width() - s * self.draft["width"]) / 2, (self.height() - s * self.draft["height"]) / 2)
 
     def to_view(self, box):
@@ -183,12 +217,14 @@ class Canvas(QWidget):
             return
         mode, (sx, sy), box = self.drag
         x, y = self.to_canvas(pos)
+        grid = 1 if event.modifiers() & Qt.AltModifier else GRID
+        g = lambda v: round(v / grid) * grid
         self.guides = []
         if mode == "new":
             xs, ys = self._lines(-1)
             x += self._snap([x], xs, "x")
             y += self._snap([y], ys, "y")
-            self.rubber = (min(sx, x), min(sy, y), max(sx, x), max(sy, y))
+            self.rubber = tuple(g(v) for v in (min(sx, x), min(sy, y), max(sx, x), max(sy, y)))
             self.update()
             return
         xs, ys = self._lines(self.current)
@@ -198,8 +234,8 @@ class Canvas(QWidget):
             dx += self._snap([x1 + dx, (x1 + x2) / 2 + dx, x2 + dx], xs, "x")
             dy += self._snap([y1 + dy, (y1 + y2) / 2 + dy, y2 + dy], ys, "y")
             w, h = x2 - x1, y2 - y1
-            nx1 = min(max(x1 + dx, 0), self.draft["width"] - w)
-            ny1 = min(max(y1 + dy, 0), self.draft["height"] - h)
+            nx1 = min(max(g(x1 + dx), 0), self.draft["width"] - w)
+            ny1 = min(max(g(y1 + dy), 0), self.draft["height"] - h)
             self.set_box(self.current, (nx1, ny1, nx1 + w, ny1 + h))
             return
         if "l" in mode:
@@ -214,6 +250,7 @@ class Canvas(QWidget):
         if "b" in mode:
             y2 += dy
             y2 += self._snap([y2], ys, "y")
+        x1, y1, x2, y2 = (g(v) for v in (x1, y1, x2, y2))
         self.set_box(self.current, (min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2)))
 
     def mouseReleaseEvent(self, event):
@@ -290,7 +327,7 @@ class LayoutEditor(QDialog):
     (Close), "remove" it (back to the typed prompt, the layout kept for later) or "delete" it. `confirm_delete`,
     if given, is asked before deleting and may say no."""
 
-    def __init__(self, draft, backdrop=None, parent=None, confirm_delete=None):
+    def __init__(self, draft, backdrop=None, parent=None, confirm_delete=None, negative="", negative_used=True):
         super().__init__(parent)
         self.setWindowTitle("Layout")
         self.draft, self.action, self.confirm_delete = copy.deepcopy(draft), "use", confirm_delete
@@ -300,18 +337,25 @@ class LayoutEditor(QDialog):
 
         self.caption = QPlainTextEdit(self.draft["summary"].get("caption", ""))
         self.caption.setPlaceholderText("The whole picture: subject, setting, style, colours, light")
-        self.caption.setFixedHeight(96)
         self.caption.textChanged.connect(self._summary_edited)
-        self.meta = QLineEdit(", ".join(self.draft["summary"].get("meta", [])))
+        self.meta = QPlainTextEdit(", ".join(self.draft["summary"].get("meta", [])))
         self.meta.setPlaceholderText("poster, photograph, watercolour…")
-        self.meta.textEdited.connect(self._summary_edited)
+        self.meta.setToolTip("The kind of picture, in a few words separated by commas; sent to the model with the "
+                             "description")
+        self.meta.textChanged.connect(self._summary_edited)
+        self.negative = QPlainTextEdit(negative)        # the main window's negative prompt, edited here too
+        self.negative.setPlaceholderText("What to avoid" if negative_used else "Not used at Adherence 1")
+        self.negative.setEnabled(negative_used)
 
-        self.boxes = QListWidget()
+        self.boxes = QListWidget(objectName="boxList")     # rounded, like the text boxes beside it
         self.boxes.currentRowChanged.connect(lambda i: i != self.canvas.current and self.canvas.select(i))
-        add_text, add_object = QPushButton("Add text"), QPushButton("Add object")
+        add_text, add_object, add_character = (QPushButton(f"Add {KINDS[k]}") for k in ("text", "object", "character"))
         add_text.clicked.connect(lambda: self._add("text"))
         add_object.clicked.connect(lambda: self._add("object"))
-        self.delete = QPushButton("Delete box")
+        add_character.clicked.connect(lambda: self._add("character"))
+        add_character.setToolTip("A person, animal or other character as a whole; their parts go in the description")
+        self.delete = QPushButton("Delete Selected Box", objectName="destructive")
+        self.delete.setProperty("card", True)            # the quieter red outline, as on the picture cards
         self.delete.clicked.connect(lambda: self.canvas.remove(self.canvas.current))
 
         self.kind = QComboBox()
@@ -320,79 +364,99 @@ class LayoutEditor(QDialog):
         self.kind.activated.connect(self._box_edited)
         self.words = QPlainTextEdit()
         self.words.setPlaceholderText("The exact words; press Return for a new line")
-        self.words.setFixedHeight(64)
         self.words.textChanged.connect(self._box_edited)
         self.description = QPlainTextEdit()
         self.description.setPlaceholderText("What it looks like: for text, the lettering (size, weight, colour)")
-        self.description.setFixedHeight(72)
         self.description.textChanged.connect(self._box_edited)
-        self.position = [QSpinBox(minimum=0, maximum=99999, buttonSymbols=QSpinBox.NoButtons) for _ in range(4)]
-        for box in self.position:
-            box.editingFinished.connect(self._position_edited)
-        self.box_form = QFormLayout()
-        self.box_form.addRow("Kind", self.kind)
-        self.box_form.addRow("Words", self.words)
-        self.box_form.addRow("Description", self.description)
-        for title, pair in (("Position", self.position[:2]), ("Size", self.position[2:])):
-            row = QHBoxLayout()
-            for name, box in zip(("x", "y") if title == "Position" else ("w", "h"), pair):
-                box.setFixedWidth(72)
-                row.addWidget(QLabel(name))
-                row.addWidget(box)
-            row.addStretch(1)
-            self.box_form.addRow(title, row)
+        self.kind.setSizeAdjustPolicy(QComboBox.AdjustToContents)
+        kind_row = QHBoxLayout()
+        kind_row.addWidget(QLabel("Kind"))
+        kind_row.addWidget(self.kind)
+        kind_row.addStretch(1)
+        kind_row.addWidget(self.delete)                 # with the rest that acts on the selected box
+        self.words_block = QWidget()
+        words = stacked("Words", self.words, 64)
+        words.setContentsMargins(0, 0, 0, 0)          # as wide as Description below it
+        self.words_block.setLayout(words)
+        box_column = QVBoxLayout()
+        box_column.setContentsMargins(0, 0, 0, 0)
+        box_column.addLayout(kind_row)
+        box_column.addWidget(self.words_block)
+        box_column.addLayout(stacked("Description", self.description, 72))
         self.box_panel = QWidget()
-        self.box_panel.setLayout(self.box_form)
+        self.box_panel.setLayout(box_column)
 
         side = QVBoxLayout()
-        side.addWidget(QLabel("The whole picture"))
-        side.addWidget(self.caption)
-        side.addWidget(self.meta)
-        side.addSpacing(10)
-        side.addWidget(QLabel("Boxes"))
+        side.addWidget(heading("Whole picture"))
+        side.addLayout(stacked("Description", self.caption, 96))
+        side.addLayout(stacked("Style", self.meta, 32))
+        side.addLayout(stacked("Negative prompt", self.negative, 32))
+        side.addSpacing(6)
+        rule = QFrame(objectName="hairline")
+        rule.setFrameShape(QFrame.HLine)
+        rule.setFixedHeight(1)
+        side.addWidget(rule)
+        side.addSpacing(6)
+        side.addWidget(heading("Boxes"))
         side.addWidget(self.boxes, 1)
         buttons = QHBoxLayout()
-        for b in (add_text, add_object, self.delete):
+        for b in (add_text, add_object, add_character):
             buttons.addWidget(b)
         side.addLayout(buttons)
         side.addWidget(self.box_panel)
+        side.setContentsMargins(0, 0, 8, 0)
         side_widget = QWidget()
+        side_widget.setAttribute(Qt.WA_StyledBackground)   # the window's grey all the way down
         side_widget.setLayout(side)
-        side_widget.setFixedWidth(360)
+        side_scroll = QScrollArea(widgetResizable=True, frameShape=QFrame.NoFrame)
+        side_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        side_scroll.setWidget(side_widget)
+        side_scroll.setMinimumWidth(300)
+        window_background(side_scroll)
 
-        middle = QHBoxLayout()
-        middle.addWidget(self.canvas, 1)
-        middle.addWidget(side_widget)
-
-        hint = QLabel("Drag on the picture to draw a box; drag a box to move it, its corners to resize it. "
-                      "Arrow keys move the selected box (⇧ for one pixel). Everything is kept when you close.")
+        self.canvas.top_left = True
+        hint = QLabel("Drag to draw a box; select a box to drag or resize it. Arrow keys move the selected box.")
         hint.setForegroundRole(QPalette.PlaceholderText)
         hint.setWordWrap(True)
-        self.info = QLabel()
-        self.info.setWordWrap(True)
+        self.info = QLabel(objectName="toDo")              # amber, not red: it's a reminder, not a danger
+        self.info.setTextFormat(Qt.RichText)
+        self.info.setVisible(False)
+        picture = QWidget()
+        picture_column = QVBoxLayout(picture)
+        picture_column.setContentsMargins(8, 0, 0, 0)
+        picture_column.addWidget(self.canvas, 1)
+        hint.setContentsMargins(EDGE, 0, 0, 0)           # flush with the picture's left edge
+        picture_column.addWidget(hint)
+        picture_column.addWidget(self.info, 0, Qt.AlignLeft)
+
+        middle = PanelSplitter(width=380)
+        middle.addWidget(side_scroll)
+        middle.addWidget(picture)
+        middle.setStretchFactor(1, 1)
+        middle.setSizes([380, 820])
         self.show_picture = QCheckBox("Show picture")
         self.show_picture.setVisible(self.canvas.backdrop is not None)
         self.show_picture.setChecked(self.canvas.show_backdrop)
         self.show_picture.toggled.connect(self._toggle_backdrop)
-        remove = QPushButton("Remove layout")
-        remove.setToolTip("Go back to the typed prompt; the layout is kept, and Layout… brings it back")
+        remove = QPushButton("Remove Layout")
+        remove.setToolTip("Go back to the typed prompt; the layout is kept, and Edit Layout… brings it back")
         remove.clicked.connect(lambda: self._finish("remove"))
-        delete = QPushButton("Delete layout", objectName="destructive")
+        delete = QPushButton("Delete Layout", objectName="destructive")
+        delete.setProperty("card", True)
         delete.setToolTip("Throw this layout away (pictures made from it keep theirs)")
         delete.clicked.connect(self._delete)
         close = QPushButton("Close")
         close.setDefault(True)
         close.clicked.connect(self.accept)
         bottom = QHBoxLayout()
-        bottom.addWidget(self.info, 1)
         bottom.addWidget(self.show_picture)
+        bottom.addStretch(1)
         bottom.addWidget(delete)
         bottom.addWidget(remove)
         bottom.addWidget(close)
 
         layout = QVBoxLayout(self)
-        layout.addWidget(hint)
-        layout.addLayout(middle, 1)
+        layout.addWidget(middle, 1)
         layout.addLayout(bottom)
         self.resize(1200, 820)
         self._refresh()
@@ -419,7 +483,7 @@ class LayoutEditor(QDialog):
     def _summary_edited(self, *_):
         summary = self.draft["summary"]
         summary["caption"] = self.caption.toPlainText()
-        meta = [m.strip() for m in self.meta.text().split(",") if m.strip()]
+        meta = [m.strip() for m in re.split(r"[,\n]", self.meta.toPlainText()) if m.strip()]
         if meta:
             summary["meta"] = meta
         else:
@@ -435,19 +499,17 @@ class LayoutEditor(QDialog):
             self.boxes.blockSignals(True)
             self.boxes.setCurrentRow(index)
             self.boxes.blockSignals(False)
-        widgets = (self.kind, self.words, self.description, *self.position)
+        widgets = (self.kind, self.words, self.description)
         for w in widgets:
             w.blockSignals(True)
         item = self.draft["items"][index] if has else {"label": "object", "caption": "", "bbox": [0, 0, 0, 0]}
         self.kind.setCurrentIndex(list(KINDS).index(item["label"]))
         self.words.setPlainText(item.get("text", ""))
         self.description.setPlainText(item.get("caption", ""))
-        x1, y1, x2, y2 = item["bbox"]
-        for box, v in zip(self.position, (x1, y1, x2 - x1, y2 - y1)):
-            box.setValue(round(v))
         for w in widgets:
             w.blockSignals(False)
-        self.box_form.setRowVisible(self.words, item["label"] == "text")
+        self.words_block.setVisible(item["label"] == "text")
+        self._mark_missing()
 
     def _box_edited(self, *_):
         i = self.canvas.current
@@ -461,18 +523,12 @@ class LayoutEditor(QDialog):
             item["text"] = words
         else:
             item.pop("text", None)
-        self.box_form.setRowVisible(self.words, item["label"] == "text")
+        self.words_block.setVisible(item["label"] == "text")
         self.canvas.update()
         self._refresh(keep_list=True)
 
-    def _position_edited(self):
-        i = self.canvas.current
-        if i >= 0:
-            x, y, w, h = (b.value() for b in self.position)
-            self.canvas.set_box(i, (x, y, x + w, y + h))
-
     def _refresh(self, keep_list=False):
-        """The box list, the selected box's position fields, and the readiness line."""
+        """The box list, and the line under the picture saying what's still missing, if anything."""
         items = self.draft["items"]
         if keep_list and self.boxes.count() == len(items):
             for i, it in enumerate(items):
@@ -483,18 +539,24 @@ class LayoutEditor(QDialog):
             self.boxes.addItems([list_text(it) for it in items])
             self.boxes.setCurrentRow(self.canvas.current)
             self.boxes.blockSignals(False)
-        i = self.canvas.current
-        if 0 <= i < len(items) and not keep_list:
-            x1, y1, x2, y2 = items[i]["bbox"]
-            for box, v in zip(self.position, (x1, y1, x2 - x1, y2 - y1)):
-                box.blockSignals(True)
-                box.setValue(round(v))
-                box.blockSignals(False)
         try:
             L.check(self.draft)
-            self.info.setForegroundRole(QPalette.PlaceholderText)
-            self.info.setText(f"{self.draft['width']} × {self.draft['height']} · {len(items)} "
-                              f"box{'es' if len(items) != 1 else ''} · ready")
+            self.info.setVisible(False)            # nothing to say while the layout is complete
         except ValueError as exc:
-            self.info.setForegroundRole(QPalette.WindowText)
-            self.info.setText(f"{self.draft['width']} × {self.draft['height']} · Still to do: {exc}")
+            self.info.setText(f"<b>To do:</b> {html.escape(str(exc))}")
+            self.info.setVisible(True)
+        self._mark_missing()
+
+    def _mark_missing(self):
+        """Tint the empty boxes that need filling, in the To do note's amber: the whole picture's description, and
+        the selected box's description (and words, for text)."""
+        i = self.canvas.current
+        item = self.draft["items"][i] if 0 <= i < len(self.draft["items"]) else None
+        for edit, missing in ((self.caption, not self.draft["summary"].get("caption", "").strip()),
+                              (self.description, item is not None and not item.get("caption", "").strip()),
+                              (self.words, item is not None and item["label"] == "text"
+                               and not item.get("text", "").strip())):
+            if edit.property("missing") != missing:
+                edit.setProperty("missing", missing)
+                edit.style().unpolish(edit)
+                edit.style().polish(edit)

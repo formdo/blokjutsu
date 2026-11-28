@@ -1,0 +1,137 @@
+{
+  "width": 912,
+  "height": 1280,
+  "bbox_coord_space": "abs",
+  "bbox_format": "xyxy",
+  "summary": {
+    "caption": "A collectible fantasy role-playing game card from the Codex of the Seven Saints: a gold-leaf Cleric card showing the Lantern Abbess, a stern holy woman holding up a lantern whose light drives back the dark, painted like a page of a medieval illuminated manuscript",
+    "meta": [
+      "medieval illuminated manuscript",
+      "gold leaf",
+      "egg tempera on vellum",
+      "lapis lazuli blue and vermilion",
+      "flat gothic perspective",
+      "fine ink outlines",
+      "trading card"
+    ]
+  },
+  "items": [
+    {
+      "label": "object",
+      "caption": "Card frame of cream vellum with a raised gold-leaf border and blue and red vine scrollwork in the margins",
+      "bbox": [
+        0,
+        0,
+        912,
+        1280
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Large black gothic blackletter lettering, the first letter a red illuminated capital",
+      "text": "Lantern Abbess",
+      "bbox": [
+        64,
+        48,
+        688,
+        128
+      ]
+    },
+    {
+      "label": "object",
+      "caption": "Gold-leaf quatrefoil with a lapis blue centre behind the number",
+      "bbox": [
+        704,
+        32,
+        880,
+        192
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Big white roman numeral-style digit, outlined in black",
+      "text": "5",
+      "bbox": [
+        752,
+        64,
+        832,
+        160
+      ]
+    },
+    {
+      "label": "character",
+      "caption": "A stern abbess in a deep blue habit and white wimple holding a glowing brass lantern high, a gold halo behind her head, standing in a gothic cloister arch while shadowy figures shrink back from the light, painted in flat medieval egg tempera with gold leaf",
+      "bbox": [
+        64,
+        208,
+        848,
+        720
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Vermilion gothic capitals, widely spaced",
+      "text": "CLERIC",
+      "bbox": [
+        96,
+        736,
+        816,
+        800
+      ]
+    },
+    {
+      "label": "object",
+      "caption": "Panel of pale vellum with a thin red ruled border and small gold corner flourishes",
+      "bbox": [
+        64,
+        816,
+        848,
+        1120
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Bold black gothic blackletter lettering",
+      "text": "Light in the Cloister",
+      "bbox": [
+        112,
+        840,
+        800,
+        896
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Black calligraphic book hand, two lines",
+      "text": "Heal 3. Every hidden enemy is revealed.",
+      "bbox": [
+        112,
+        912,
+        800,
+        1008
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Small italic red calligraphic lettering",
+      "text": "No shadow keeps its vows.",
+      "bbox": [
+        112,
+        1024,
+        800,
+        1088
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Gold gothic capitals on a lapis blue band",
+      "text": "STR 9 · CON 14 · CHA 16",
+      "bbox": [
+        96,
+        1152,
+        816,
+        1216
+      ]
+    }
+  ]
+}

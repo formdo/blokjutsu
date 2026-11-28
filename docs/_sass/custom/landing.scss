@@ -266,3 +266,20 @@ body.landing-page {
 .pair.wide {
   max-width: none;
 }
+
+// Small portraits in a row, such as cards from one layout.
+.pair.cards {
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 40rem;
+
+  @media (max-width: 40rem) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+// A landscape screenshot beside a portrait image, the same height.
+.pair.editor {
+  grid-template-columns: 1.05fr 0.71fr;
+  max-width: none;
+  align-items: start;
+}

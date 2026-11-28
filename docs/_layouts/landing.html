@@ -38,8 +38,7 @@ layout: table_wrappers
     <div class="landing-footer-inner">
       <div class="landing-footer-brand">
         <a class="landing-brand" href="{{ '/' | relative_url }}">{% include title.html %}</a>
-        <p>Free and open source under the Apache License 2.0.
-        Built on MOSS-Image; not affiliated with its authors.</p>
+        <p>Free and open source under the Apache License 2.0.</p>
       </div>
       {%- assign others = "" | split: "" -%}
       {%- for p in top_pages -%}
@@ -60,7 +59,7 @@ layout: table_wrappers
         <h2>About</h2>
         <ul>
           {%- for p in others -%}<li><a href="{{ p.url | relative_url }}">{{ p.title }}</a></li>{%- endfor -%}
-          <li><a href="https://github.com/formdo/blokjutsu">GitHub</a></li>
+          <li><a href="https://github.com/formdo/blokjutsu">GitHub (source code)</a></li>
         </ul>
       </div>
     </div>

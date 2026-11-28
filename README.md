@@ -3,9 +3,11 @@
 # Blokjutsu
 
 **A local, permissively licensed, open-source Mac app for generating and editing images from text prompts with
-the open-weight [MOSS-Image](https://github.com/OpenMOSS/MOSS-Image) model.**
+open-weight models: [MOSS-Image](https://github.com/OpenMOSS/MOSS-Image) makes new pictures,
+[Qwen-Image-Edit-2511](https://huggingface.co/Qwen/Qwen-Image-Edit-2511) edits them, and
+[Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) describes them.**
 
-[![Download for Mac](https://img.shields.io/badge/-Download_for_Mac-0071e3?style=flat)](https://github.com/formdo/blokjutsu/releases/download/v1.0.0/Blokjutsu-1.0.0.dmg)
+[![Download for Mac](https://img.shields.io/badge/-Download_for_Mac-0071e3?style=flat)](https://github.com/formdo/blokjutsu/releases/download/v2.0.0/Blokjutsu-2.0.0.dmg)
 [![User's Guide](https://img.shields.io/badge/-User%27s_Guide-555555?style=flat)](https://formdo.github.io/blokjutsu/)
 
 To use Blokjutsu, download it and start with the [User's Guide](https://formdo.github.io/blokjutsu/). The rest of
@@ -18,7 +20,7 @@ this page is for developers.
 - **A Mac app** (PySide6/Qt) around MOSS-Image's diffusers pipeline, running on the Apple GPU through PyTorch's
   MPS backend: text to image, image to image, variations, inpainting, outpainting, cropping, and upscaling, with
   live previews and a scrolling history
-- **Describe image and Enhance prompt,** written by MOSS-Image's own text encoder (Qwen3.5-9B) with its output
+- **Describe Image and Enhance Prompt,** written by MOSS-Image's own text encoder (Qwen3.5-9B) with its output
   layer re-attached
 - **Local:** models are downloaded once, on request, from a separate process; the app itself runs with the Hugging
   Face libraries in offline mode and never goes online
@@ -30,11 +32,11 @@ this page is for developers.
 
 - A Mac with Apple silicon (M1 or later) and macOS 12.3 or later
 - 32 GB of memory or more; 48 GB or more is comfortable
-- About 40 GB of free disk space, mostly for the model
+- About 100 GB of free disk space, mostly for the models
 
 ## Install
 
-**Disk image:** the [Download for Mac](https://github.com/formdo/blokjutsu/releases/download/v1.0.0/Blokjutsu-1.0.0.dmg) button above (1.0.0, about 360 MB). Open it and drag Blokjutsu to
+**Disk image:** the [Download for Mac](https://github.com/formdo/blokjutsu/releases/download/v2.0.0/Blokjutsu-2.0.0.dmg) button above (2.0.0, about 360 MB). Open it and drag Blokjutsu to
 Applications.
 
 **Terminal installer:** installs a private Python with the tested library versions into
@@ -66,7 +68,7 @@ blokjutsu
 
 [CONTRIBUTING.md](CONTRIBUTING.md) covers setting up a development environment, running the tests, the design
 and modules, building the .dmg, and releasing. The User's Guide's
-[Technical notes](https://formdo.github.io/blokjutsu/developers.html#technical-notes) explain how each control works.
+[Technical notes](https://formdo.github.io/blokjutsu/technical-notes.html) explain how each control works.
 
 ## Built on MOSS-Image
 
@@ -109,6 +111,7 @@ come from Qwen and FLUX.2 and are included in that download.
 | [MOSS-Image-Base](https://huggingface.co/OpenMOSS-Team/MOSS-Image-Base) | OpenMOSS Team | Apache-2.0 | the untuned model, for people training their own versions (optional) |
 | [Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) | Qwen Team, Alibaba Cloud | Apache-2.0 | reads prompts (part of MOSS-Image); with its output layer, downloaded separately, writes descriptions |
 | [FLUX.2 VAE](https://github.com/black-forest-labs/flux2) | Black Forest Labs | Apache-2.0 | turns the model's output into pixels (part of MOSS-Image) |
+| [Qwen-Image-Edit-2511](https://huggingface.co/Qwen/Qwen-Image-Edit-2511) | Qwen Team, Alibaba Cloud | Apache-2.0 | edits pictures; about 58 GB, downloaded the first time you edit |
 
 Python libraries, installed alongside:
 

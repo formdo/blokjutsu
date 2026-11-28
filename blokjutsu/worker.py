@@ -65,7 +65,7 @@ class Worker(QObject):
     def stop(self, timeout=5):
         """Cancel everything queued or running, end the thread, and wait for it (a step can't be interrupted)."""
         with self.lock:
-            self.cancelled_ids.update(j.id for j in list(self.jobs.queue))
+            self.cancelled_ids.update(j.id for j in list(self.jobs.queue) if j is not None)   # None: the stop mark
             if self.current is not None:
                 self.cancelled_ids.add(self.current)
         self.jobs.put(None)

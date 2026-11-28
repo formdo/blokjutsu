@@ -6,56 +6,58 @@ nav_order: 6
 
 # LoRAs
 
-A LoRA is a small add-on that teaches MOSS-Image a style or a subject: gouache painting, a comic artist's line,
-a particular product. People share them on Hugging Face, and Blokjutsu can use several at once, each at its own
-strength.
+A LoRA is a small add-on for a model. Some teach it a style or a subject, such as gouache painting, a comic
+artist's line, or a particular product. Others make it much faster. People share them on Hugging Face:
+[LoRAs for MOSS-Image](https://huggingface.co/models?other=base_model:adapter:OpenMOSS-Team/MOSS-Image-Base){:target="_blank"}.
+Blokjutsu can use several at once. Each has its own strength.
 
 ## Adding a LoRA
 
-1. Switch on **LoRAs** in the controls and click **Choose LoRAs…**. It lists the LoRAs on this Mac; tick the
-   ones to use, untick the ones not to, and **Close**.
-2. To add a new one, click **Manage LoRA Library…** (also in the File menu), then **From Hugging Face…**, paste its link, such as
-   `https://huggingface.co/axiomofmind/Moss-image-gouache-lora`, and click **Download**. Blokjutsu reads its page
-   and the outline of its file, checks that it was made for MOSS-Image, and only then downloads it. Check the
-   name and trigger word it found, then click **Done**.
-3. Or click **From a file…** to add a `.safetensors` file you already have. From a Hugging Face page, download
-   the LoRA's `.safetensors` file (on the **Files** tab, usually `pytorch_lora_weights.safetensors`); put the
-   page's `README.md` beside it and Blokjutsu reads the trigger word and other details from it too.
-4. Close the library; the new LoRA is in the list to tick.
+1. Switch on **LoRAs** in the controls and click **Choose LoRAs…**. Tick the LoRAs to use, and **Close**.
+2. To add a new one, click **Manage LoRA Library…** (also in the File menu), then **From Hugging Face…**. Paste
+   its link, such as `https://huggingface.co/axiomofmind/Moss-image-gouache-lora`, and click **Download**.
+   Blokjutsu checks that it fits one of its models before downloading it. Check the name and trigger word it
+   found, then click **Done**.
+3. Or click **From a File…** to add a `.safetensors` file you already have. If you put the LoRA's `README.md` from
+   its Hugging Face page beside the file, Blokjutsu reads the trigger word and other details from it too.
 
-Only LoRAs made for MOSS-Image can be added: Blokjutsu checks every layer in the file against the model, and
-says so if a LoRA was made for something else. Both ordinary LoRAs and LoKr adapters (another way of
-storing the same kind of add-on) work. A LoRA trained on MOSS-Image-Base works with MOSS-Image-SFT too:
-the two models have the same structure. **Find LoRAs on Hugging Face** opens their site in your browser, showing
-only those.
+**Choose LoRAs…** lists only the LoRAs that fit the model in use: MOSS-Image for new images and Repaint, the
+editing model for Edit. A LoRA made for MOSS-Image-Base works with MOSS-Image-SFT too.
 
 Clicking **Download** is the only time Blokjutsu contacts Hugging Face for a LoRA.
 
 ## Trigger words
 
-Many LoRAs are trained to respond to a **trigger word**, such as `moss_vgouache_style`. When you add one,
-Blokjutsu puts its trigger word at the start of your prompt, shown tinted, so you can see what the model reads.
-If you edit the word it is no longer the trigger, and the tint goes; the LoRA's row then offers **Add to prompt**.
-Taking a LoRA off removes its trigger word from the prompt.
+Many LoRAs respond to a **trigger word**, such as `moss_vgouache_style`. When you add one, Blokjutsu puts its
+trigger word at the start of your prompt, tinted. If you edit the word, the tint goes, and the LoRA's row offers
+**Add to Prompt**. Taking a LoRA off removes its trigger word from the prompt.
 
-Some LoRAs have no trigger word: they change every picture they are used for. Their row says so.
+Some LoRAs have no trigger word. They change every image they are used for, and their row says so.
 
-Blokjutsu finds the trigger word on the LoRA's page or in its file. If it can't find one, or finds the wrong one,
-type it as its **Trigger** in **Manage LoRA Library…**. From then on it is added to the
-prompt whenever you add that LoRA.
+If Blokjutsu finds no trigger word, or the wrong one, type it as the LoRA's **Trigger** in **Manage LoRA
+Library…**.
 
 ## Strength
 
-Each LoRA has a strength: 0 is off, 1 is as it was trained. Most LoRAs look best between 0.6 and 1.2; past that
-they tend to overpower the picture. When a LoRA's page recommends a strength, it starts there.
+Each LoRA has a strength: 0 is off, 1 is as it was trained. Most LoRAs look best between 0.6 and 1.2. Past that
+they tend to overpower the image. When a LoRA's page recommends a strength, it starts there.
 
-Switching **LoRAs** off makes pictures without them; the list is kept for when you switch it on again.
+Switching **LoRAs** off makes images without them. The list is kept for when you switch it on again.
+
+## Fast LoRAs and their settings
+
+Some LoRAs make images in a few steps instead of 30, but only with the settings they were trained for, such as
+"4 steps, adherence 1". When a LoRA's page gives its settings, the LoRAs section offers **Use *name*'s Settings**.
+If the page doesn't say, type them as the LoRA's **Settings** in **Manage LoRA Library…**, the way the page puts
+them: `8 steps, adherence 1`.
+
+A 4- or 8-step LoRA makes an image several times faster. Far outside the sizes they were trained at (much
+smaller, or larger than about 2 megapixels), *their images may suffer*.
 
 ## Your LoRAs
 
-LoRAs are copied into Blokjutsu's own folder, so a picture made with one can always be made again. Each picture
-records the LoRAs it used and their strengths; **Reuse settings** puts them back.
+LoRAs are copied into Blokjutsu's own folder, so an image made with one can always be made again. Each image
+records the LoRAs it used and their strengths. **Reuse Settings** puts them back.
 
-**Manage LoRA Library…** renames them, sets their trigger words and the strength they start at, and deletes
-them (select several to delete them together). It asks first only if one came from a file, since a LoRA from
-Hugging Face can be downloaded again.
+**Manage LoRA Library…** renames LoRAs, sets their trigger words, starting strengths and settings, and deletes
+them. It asks first only if one came from a file, since a LoRA from Hugging Face can be downloaded again.

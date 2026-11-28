@@ -6,22 +6,23 @@ nav_order: 5
 
 # Variations
 
-A new seed gives a completely different picture. Variations give pictures *close* to one you have selected as a basis.
+Variations give images *close* to one you have selected as a basis.
 
-## From a picture in your history
+## From an image in your history
 
-Click **Generate similar image** under it. Blokjutsu loads its settings, switches on **Variations**, and makes
+Right-click it (or Control-click) and choose **Generate Similar Image**. Blokjutsu loads its settings, switches on **Variations**, and makes
 **Images** many variations.
 
 ## The Variations controls
 
 - **Strength**: how different each variation is ([examples below](#what-strength-does)). 0.05 is a subtle nudge, 0.2 (the default) a clear variation,
   0.5 and above a loose relative.
-- **Variation seed**: 0 means new variations every time; a number repeats the same ones.
+- **Variation seed**: with **Random** ticked, new variations every time; untick it to keep a number and repeat the
+  same ones.
 
 ## What Strength does
 
-**Variations** at strengths 0, 0.10, 0.25, 0.50, 0.75, and 1.00, all from the same picture: the cat seed from
+**Variations** at strengths 0, 0.10, 0.25, 0.50, 0.75, and 1.00, all from the same image: the cat seed from
 [Samplers and steps](examples.md#samplers-and-steps) with a new prompt. 512 × 512, Adherence 4.
 
 > side view of a red tabby Maine coon cat lying on a bed in moonbeam, sleek modern apartment, digital RAW
@@ -33,14 +34,14 @@ Click **Generate similar image** under it. Blokjutsu loads its settings, switche
 
 What to notice:
 
-- **Up to about 0.25, it's the same picture** with small changes: the skyline, the moon, the fur.
+- **Up to about 0.25, it's the same image** with small changes: the skyline, the moon, the fur.
 - **At 0.5 and 0.75, the room and the light change** while the idea stays.
-- **At 1.0, it's a new picture,** as different as a new seed.
+- **At 1.0, it's a new image,** as different as a new seed.
 
 [All the examples](examples.md)
 {: .more}
 
 ## Exploring
 
-Click **Generate similar image** on a variation to vary it again. Each step is recorded with the picture, so any
-picture in the chain can be made again exactly.
+Choose **Generate Similar Image** on a variation to vary it again. Each step is recorded with the image, so any
+image in the chain can be made again exactly.

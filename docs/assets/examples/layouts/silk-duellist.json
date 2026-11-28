@@ -1,0 +1,137 @@
+{
+  "width": 912,
+  "height": 1280,
+  "bbox_coord_space": "abs",
+  "bbox_format": "xyxy",
+  "summary": {
+    "caption": "A collectible fantasy role-playing game card from the Gilded Veil: a teal and gold Rogue card showing the Silk Duellist, a masked swordswoman at a masquerade, in the style of an Art Nouveau poster",
+    "meta": [
+      "Art Nouveau poster",
+      "Alphonse Mucha style",
+      "flowing whiplash curves",
+      "muted teal, cream and gold",
+      "flat colour with fine line work",
+      "halo roundel",
+      "trading card"
+    ]
+  },
+  "items": [
+    {
+      "label": "object",
+      "caption": "Card frame of cream paper with gold Art Nouveau whiplash curves, lilies and a teal mosaic border",
+      "bbox": [
+        0,
+        0,
+        912,
+        1280
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Elegant Art Nouveau display lettering in gold with a thin teal outline",
+      "text": "Silk Duellist",
+      "bbox": [
+        64,
+        48,
+        688,
+        128
+      ]
+    },
+    {
+      "label": "object",
+      "caption": "Ornate gold roundel with peacock-feather patterning behind the number",
+      "bbox": [
+        704,
+        32,
+        880,
+        192
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Big teal Art Nouveau numeral",
+      "text": "7",
+      "bbox": [
+        752,
+        64,
+        832,
+        160
+      ]
+    },
+    {
+      "label": "character",
+      "caption": "A slender masked swordswoman in a flowing teal silk gown and gold half-mask, holding a rapier at her side, long auburn hair swirling in decorative curves, before a large gold circular halo patterned with stars, a masquerade ballroom faint behind her, drawn in fine line with flat muted colour",
+      "bbox": [
+        64,
+        208,
+        848,
+        720
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Teal Art Nouveau capitals, widely spaced",
+      "text": "ROGUE",
+      "bbox": [
+        96,
+        736,
+        816,
+        800
+      ]
+    },
+    {
+      "label": "object",
+      "caption": "Cream panel framed by a thin gold border with a lily at each corner",
+      "bbox": [
+        64,
+        816,
+        848,
+        1120
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Bold dark teal Art Nouveau lettering",
+      "text": "Behind the Mask",
+      "bbox": [
+        112,
+        840,
+        800,
+        896
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Dark brown serif lettering, two lines",
+      "text": "Swap places with any enemy. Your next strike deals double.",
+      "bbox": [
+        112,
+        912,
+        800,
+        1008
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Small italic dark brown serif lettering",
+      "text": "Every smile here is a blade.",
+      "bbox": [
+        112,
+        1024,
+        800,
+        1088
+      ]
+    },
+    {
+      "label": "text",
+      "caption": "Cream Art Nouveau capitals on a teal band",
+      "text": "STR 11 · CON 10 · CHA 18",
+      "bbox": [
+        96,
+        1152,
+        816,
+        1216
+      ]
+    }
+  ]
+}

@@ -296,7 +296,7 @@ class MaskEditor(QDialog):
 
     def __init__(self, image_path, mask_path="", parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Select area to change")
+        self.setWindowTitle("Select Areas to Change")
         self.image_path, self.paths = image_path, None
         image = work_image(image_path)
         mask = None
